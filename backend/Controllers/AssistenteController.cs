@@ -27,12 +27,12 @@ public class AssistenteController(IHttpClientFactory clients, IConfiguration con
             contents = new[] { new { role = "user", parts = new[] { new { text = $"Empresa: {input.Empresa}. Notas: {JsonSerializer.Serialize(input.Notas)}. Pergunta: {input.Pergunta}" } } } },
             generationConfig = new {
                 maxOutputTokens = 384,
-                thinkingConfig = new { thinkingLevel = "MINIMAL" }
+                thinkingConfig = new { thinkingLevel = "LOW" }
             }
         };
         try {
             using var client = clients.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(20);
+            client.Timeout = TimeSpan.FromSeconds(60);
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             request.Headers.Add("x-goog-api-key", key);
             request.Content = JsonContent.Create(payload);
@@ -41,9 +41,11 @@ public class AssistenteController(IHttpClientFactory clients, IConfiguration con
             if (!response.IsSuccessStatusCode)
             {
                 var code = "";
+                var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                Console.WriteLine($"[Assistente] Gemini {(int)response.StatusCode}: {errorBody}");
                 try
                 {
-                    using var errorJson = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+                    using var errorJson = JsonDocument.Parse(errorBody);
                     if (errorJson.RootElement.TryGetProperty("error", out var error) &&
                         error.TryGetProperty("status", out var errorStatus))
                         code = errorStatus.GetString() ?? "";

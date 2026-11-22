@@ -193,16 +193,15 @@
       </div>
 
       <!-- navegação -->
-      <footer class="results__foot" v-reveal>
-
-        <button class="btn btn--ghost" @click="$emit('home')">
+      <footer class="results__foot">
+        <button class="btn btn--ghost results__btn" @click="$emit('home')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 4v6h6M4 10a8 8 0 0 1 14-5.3M20 20v-6h-6M20 14a8 8 0 0 1-14 5.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           Voltar ao início
         </button>
 
-        <button class="btn btn--ghost results__restart" @click="$emit('restart')">
+        <button class="btn btn--ghost results__btn results__restart" @click="$emit('restart')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 4v6h6M20 20v-6h-6M4.5 15a8 8 0 0 0 14 3.5M19.5 9a8 8 0 0 0-14-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -475,6 +474,19 @@ export default {
   margin-top: 34px;
   padding-top: 26px;
   border-top: 1px solid var(--line);
+}
+
+.results__btn {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12px;
+  min-height: 44px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.results__foot {
+  gap: 12px;
 }
 
 @media (max-width: 560px) {
