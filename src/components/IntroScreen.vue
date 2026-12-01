@@ -25,12 +25,12 @@
               <div class="eyebrow rise" style="--i: 1">Autoavaliação · 20 itens</div>
 
               <h1 class="display intro__title rise" style="--i: 2" tabindex="-1">
-                Descubra o que proteger primeiro.
+                <span class="intro__title-lead">Descubra o que</span> <span>proteger primeiro.</span>
               </h1>
 
               <p class="intro__desc rise" style="--i: 3">
                 Avalie backup, senhas, antivírus e práticas de LGPD. Veja a nota da sua empresa,
-                de 0 a 100, e receba um plano de ação por prioridade.
+                de 0 a 100, e receba um <strong>plano de ação por prioridade</strong>.
               </p>
             </div>
 
@@ -256,19 +256,33 @@ export default {
   font-family: 'Manrope', system-ui, sans-serif;
   font-size: clamp(30px, 4.5vw, 60px);
   font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.055em;
-  max-width: 22ch;
+  line-height: 1.07;
+  letter-spacing: -0.047em;
   text-wrap: balance;
-  margin: 12px 0 16px;
+  margin: 15px 0 19px;
+}
+
+.intro__title-lead {
+  color: var(--ink-mid);
 }
 
 .intro__desc {
-  max-width: 55ch;
+  max-width: 58ch;
   margin: 0;
   color: var(--ink-mid);
   font: 500 clamp(15px, 1.3vw, 17px)/1.6 Manrope, system-ui, sans-serif;
   text-wrap: pretty;
+}
+
+.intro__desc strong {
+  color: var(--ink);
+  font-weight: inherit;
+}
+
+@media (min-width: 640px) {
+  .intro__title span {
+    display: block;
+  }
 }
 
 /* ficha lateral */
