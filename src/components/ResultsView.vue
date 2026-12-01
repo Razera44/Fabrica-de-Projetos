@@ -18,26 +18,24 @@
           </div>
           <div class="hatch"></div>
 
-          <div class="results__summary-body">
-            <div class="mbody results__identity">
-              <h1 class="display results__company" v-scramble="{ delay: 300, duration: 1900 }">{{ companyName }}</h1>
-              <div class="results__meta">
-                <div class="readout">
-                  <span class="readout__k">Emitido</span><span class="readout__dots"></span><span class="readout__v">{{ issuedAt }}</span>
-                </div>
-                <div class="readout">
-                  <span class="readout__k">Itens</span><span class="readout__dots"></span><span class="readout__v">{{ questions.length }}/{{ questions.length }}</span>
-                </div>
-                <div v-if="responsavel" class="readout results__resp">
-                  <span class="readout__k">Responsável</span><span class="readout__dots"></span><span class="readout__v">{{ responsavel }}</span>
-                </div>
+          <div class="mbody">
+            <h1 class="display results__company" v-scramble="{ delay: 300, duration: 1900 }">{{ companyName }}</h1>
+            <div class="results__meta">
+              <div class="readout">
+                <span class="readout__k">Emitido</span><span class="readout__dots"></span><span class="readout__v">{{ issuedAt }}</span>
+              </div>
+              <div class="readout">
+                <span class="readout__k">Itens</span><span class="readout__dots"></span><span class="readout__v">{{ questions.length }}/{{ questions.length }}</span>
+              </div>
+              <div v-if="responsavel" class="readout results__resp">
+                <span class="readout__k">Responsável</span><span class="readout__dots"></span><span class="readout__v">{{ responsavel }}</span>
               </div>
             </div>
+          </div>
 
-            <div class="results__gauge">
-              <h2 class="results__gauge-title">Índice geral</h2>
-              <GaugeChart :score="overall" :delta="overallDelta" :delta-ref="previousDate" />
-            </div>
+          <div class="results__gauge">
+            <h2 class="results__gauge-title">Índice geral</h2>
+            <GaugeChart :score="overall" :delta="overallDelta" :delta-ref="previousDate" />
           </div>
         </div>
       </div>
@@ -559,20 +557,6 @@ export default {
 }
 
 @media (min-width: 880px) {
-  .results__summary-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-
-  .results__identity {
-    align-self: center;
-  }
-
-  .results__summary .results__gauge {
-    border-top: 0;
-    border-inline-start: 1px solid var(--line);
-  }
-
   .results__priority-body {
     grid-template-columns: minmax(0, 1fr) auto;
   }
