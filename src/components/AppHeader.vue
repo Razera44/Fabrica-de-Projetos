@@ -262,13 +262,13 @@ export default {
 
 .theme-toggle {
   flex: none;
-  padding: 4px;
+  padding: 5px 6px;
   -webkit-tap-highlight-color: transparent;
 }
 
 .theme-toggle__track {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .theme-toggle__opt {
@@ -281,6 +281,7 @@ export default {
 }
 
 .theme-toggle__opt.is-on {
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -393,7 +394,7 @@ export default {
 
   .theme-toggle {
     justify-self: end;
-    padding: 5px;
+    padding: 6px 7px;
   }
 
   .theme-toggle__opt {

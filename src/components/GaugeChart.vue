@@ -9,6 +9,7 @@
       <defs>
         <linearGradient id="gaugeScale" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="252" y2="0">
           <stop offset="0%" style="stop-color: var(--g-crit)" />
+          <stop offset="20%" style="stop-color: var(--g-crit)" />
           <stop offset="48%" style="stop-color: var(--g-warn)" />
           <stop offset="100%" style="stop-color: var(--g-safe)" />
         </linearGradient>
@@ -201,6 +202,7 @@ export default {
 
 <style scoped>
 .gauge {
+  --g-crit: #f51828;
   display: flex;
   flex-direction: column;
   align-items: center;
