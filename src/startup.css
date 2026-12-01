@@ -95,36 +95,29 @@ html:has(.startup:not([hidden])) {
   font-variant-numeric: tabular-nums;
 }
 
-.startup__binary {
+.startup__wordmark {
   display: none;
 }
 
-.startup--rendering {
-  overflow: hidden;
-  animation: startup-render 1500ms ease-in-out 120ms both;
+.startup--decoding .startup__panel {
+  display: none;
 }
 
-.startup--rendering .startup__panel {
-  visibility: hidden;
-}
-
-.startup--rendering .startup__binary {
-  position: absolute;
-  inset: 0;
+.startup--decoding .startup__wordmark {
   display: block;
-  margin: 0;
-  padding: 16px;
-  overflow: hidden;
-  color: var(--ink-lo, #aaa);
-  background: repeating-linear-gradient(0deg, transparent 0 23px, var(--line-soft, #181818) 23px 24px);
-  font: 500 clamp(10px, 1.2vw, 15px)/24px 'Azeret Mono', ui-monospace, monospace;
-  letter-spacing: 0.18em;
-  mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+  color: var(--ink, #f4f4f2);
+  font: 600 clamp(17px, 4.7vw, 38px)/1.2 'Azeret Mono', ui-monospace, monospace;
+  letter-spacing: -0.04em;
+  white-space: pre;
+}
+
+.startup--rendering {
+  animation: startup-render 1200ms ease-in-out both;
 }
 
 @keyframes startup-render {
-  from { clip-path: inset(0); }
-  to { clip-path: inset(100% 0 0); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -137,7 +130,7 @@ html:has(.startup:not([hidden])) {
   }
 
   #app.startup-page-rendering .intro .rise {
-    animation-delay: calc(260ms + var(--i, 0) * 110ms);
+    animation-delay: calc(150ms + var(--i, 0) * 65ms);
     animation-play-state: running;
   }
 }
