@@ -10,7 +10,7 @@
     "build": "npm run build:api && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:api": "tsc -p backend/tsconfig.json",
+    "build:api": "tsc -p tsconfig.json",
     "start:api": "node backend/dist/backend/server.js"
   },
   "dependencies": {
