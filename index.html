@@ -60,7 +60,7 @@
       </button>
       <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
     </div>
-    <div class="startup__wordmark" aria-hidden="true">Sentinela Security</div>
+    <div class="startup__wordmark" aria-hidden="true"><span>Sentinela Security</span><span class="startup__pending"></span></div>
   </div>
   <div id="app"></div>
   <noscript>Ative o JavaScript para usar o diagnóstico da Sentinela Security.</noscript>
@@ -116,7 +116,8 @@
         }
 
         const wordmark = loader.querySelector('.startup__wordmark')
-        const characters = [...wordmark.textContent]
+        const [decoded, pending] = wordmark.children
+        const characters = [...decoded.textContent]
         const started = performance.now()
         let lastStep = -1
 
@@ -138,9 +139,10 @@
           if (step !== lastStep) {
             lastStep = step
             const settled = Math.floor(step * characters.length / 14)
-            wordmark.textContent = characters.map((char, index) => {
-              if (char === ' ' || index < settled) return char
-              return (index + step) % 2 ? '1' : '0'
+            decoded.textContent = characters.slice(0, settled).join('')
+            pending.textContent = characters.slice(settled).map((char, index) => {
+              if (char === ' ') return char
+              return (index + settled + step) % 2 ? '1' : '0'
             }).join('')
           }
 

@@ -99,25 +99,49 @@ html:has(.startup:not([hidden])) {
   display: none;
 }
 
-.startup--decoding::before {
+.startup--decoding {
+  --scan-width: min(86vw, 840px);
+}
+
+.startup--decoding::before,
+.startup--decoding::after {
   position: absolute;
-  inset: 0;
-  background: url('/anjo-abertura.webp') center / min(110vw, 78vh, 760px) auto no-repeat;
-  mask-image: radial-gradient(ellipse min(55vw, 38vh) 45% at center, #000 38%, transparent 100%);
-  mix-blend-mode: screen;
-  animation: startup-angel 950ms ease-out both;
+  top: 50%;
+  left: 50%;
   pointer-events: none;
   content: '';
 }
 
-:root[data-theme="light"] .startup--decoding::before {
-  filter: invert(1);
-  mix-blend-mode: multiply;
+.startup--decoding::before {
+  width: var(--scan-width);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--ink-rgb, 244, 244, 242), 0.47), transparent);
+  transform: translate(-50%, -50%);
+  animation: startup-scan-line 980ms ease-in-out both;
 }
 
-@keyframes startup-angel {
-  from { opacity: 0; }
-  to { opacity: 0.34; }
+.startup--decoding::after {
+  width: min(27vw, 230px);
+  height: 70px;
+  background: radial-gradient(ellipse at center, rgba(var(--ink-rgb, 244, 244, 242), 0.15), transparent 70%);
+  animation: startup-scan-light 980ms ease-in-out both;
+}
+
+@keyframes startup-scan-line {
+  0%, 100% { opacity: 0; }
+  30%, 68% { opacity: 1; }
+}
+
+@keyframes startup-scan-light {
+  0% {
+    transform: translate(calc(-50% - var(--scan-width) * 0.42), -50%);
+    opacity: 0;
+  }
+  24%, 72% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--scan-width) * 0.42), -50%);
+    opacity: 0;
+  }
 }
 
 .startup--decoding .startup__panel {
@@ -126,11 +150,16 @@ html:has(.startup:not([hidden])) {
 
 .startup--decoding .startup__wordmark {
   position: relative;
+  z-index: 1;
   display: block;
   color: var(--ink, #f4f4f2);
   font: 600 clamp(17px, 4.7vw, 38px)/1.2 'Azeret Mono', ui-monospace, monospace;
   letter-spacing: -0.04em;
   white-space: pre;
+}
+
+.startup__pending {
+  color: var(--ink-lo, #aaa);
 }
 
 .startup--rendering {

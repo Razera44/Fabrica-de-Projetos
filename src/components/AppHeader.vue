@@ -297,7 +297,10 @@ export default {
 }
 
 .bar__seg--status {
-  border: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
 }
 
 .bar__seg--status dt {
@@ -318,11 +321,15 @@ export default {
   background: var(--accent);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .bar__led { animation: led-solo 4.4s steps(1) infinite; }
+}
+
 @media (min-width: 960px) {
   .bar {
     --bar-content-width: min(100%, calc(var(--container) - 2 * var(--gutter)));
-    gap: 13px;
-    padding: 17px var(--gutter) 13px;
+    gap: 10px;
+    padding: 14px var(--gutter) 10px;
   }
 
   .bar__top,
@@ -377,7 +384,7 @@ export default {
   }
 
   .bar__bottom {
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px solid var(--line);
     font-size: 11px;
   }
@@ -389,7 +396,6 @@ export default {
     border: 0;
   }
 
-  .bar__seg--status { padding-inline-end: 0; }
 }
 
 @media (max-width: 660px) {
