@@ -127,6 +127,21 @@ html:has(.startup:not([hidden])) {
   to { clip-path: inset(100% 0 0); }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  #app[inert] .intro .rise {
+    animation-play-state: paused;
+  }
+
+  #app.startup-page-rendering .bar {
+    animation: rise 560ms ease-out 160ms both;
+  }
+
+  #app.startup-page-rendering .intro .rise {
+    animation-delay: calc(260ms + var(--i, 0) * 110ms);
+    animation-play-state: running;
+  }
+}
+
 .startup__retry {
   display: inline-block;
   margin-top: 12px;

@@ -100,6 +100,7 @@
 
       function revealPage() {
         loader.remove()
+        app.classList.remove('startup-page-rendering')
         app.inert = false
         app.querySelector('.intro__title')?.focus({ preventScroll: true })
       }
@@ -124,6 +125,7 @@
           revealPage()
         }, { once: true })
         loader.classList.add('startup--rendering')
+        app.classList.add('startup-page-rendering')
       }
 
       function onEnterKey(event) {
