@@ -31,7 +31,11 @@ export async function generateAnswer(prompt: Prompt) {
   for (const [name, { model, key }] of config.providers) {
     if (attempts >= config.attempts) break
     const state = stateFor(name, model, key)
-    if (state.until > Date.now() || state.probing) continue
+    if (state.until > Date.now() || state.probing) {
+      const reason = state.probing ? 'recovery_check' : state.until === Infinity ? 'configuration' : 'cooldown'
+      console.warn('assistente.ignorado', { provider: name, reason })
+      continue
+    }
     const remaining = Math.ceil(deadline - performance.now())
     if (remaining <= 0) throw timeout()
     const signal = AbortSignal.timeout(Math.min(config.providerTimeout, remaining))
@@ -51,6 +55,7 @@ export async function generateAnswer(prompt: Prompt) {
       last = error instanceof ProviderError ? error :
         signal.aborted ? new ProviderError('timeout') :
         new ProviderError(error instanceof SyntaxError ? 'invalid' : 'temporary')
+      console.warn('assistente.falha', { provider: name, status: last.status ?? null, reason: last.kind })
       if (last.kind === 'safety') throw new ApiError(502, 'O assistente recusou esta solicitação. Tente reformular a pergunta.')
       if (last.kind === 'tokens') throw new ApiError(502, 'O limite de tokens foi atingido. Tente perguntar sobre um tema de cada vez.')
       if (last.kind === 'request') throw new ApiError(502, 'O provedor recusou a solicitação.')
