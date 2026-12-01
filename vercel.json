@@ -5,5 +5,5 @@
       "maxDuration": 60
     }
   },
-  "buildCommand": "npm test && npm run build"
+  "buildCommand": "npm test && npm run build && npm install --no-save --package-lock=false @sparticuz/chromium && node scripts/check-motion-beta.mjs"
 }

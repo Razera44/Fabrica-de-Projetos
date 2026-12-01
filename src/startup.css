@@ -97,3 +97,15 @@ html[data-theme='light'] .startup {
   .startup__enter:hover kbd { transform: translateX(-4px); }
   #app[inert] .intro .rise, .intro[data-cinematic] .rise { animation: none; }
 }
+
+.startup__signal { display: inline-flex; align-items: center; gap: 7px; }
+.startup__signal svg { color: var(--accent); }
+.startup__signal path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}

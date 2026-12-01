@@ -97,7 +97,8 @@ export function awaken() {
     button.disabled = false
     button.focus({ preventScroll: true })
   })
-  boot.fromTo(button, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)', duration: .26 })
+  boot.to('.startup__signal path', { strokeDashoffset: 0, duration: .24 }, '<')
+  boot.fromTo(button, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .26 }, '<')
     .fromTo(status, { x: 4 }, { x: 0, duration: .24 }, '<')
   button.addEventListener('click', enter, { once: true })
   document.addEventListener('keydown', shortcut)
