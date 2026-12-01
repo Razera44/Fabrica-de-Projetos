@@ -109,6 +109,7 @@
   --dur-fast: 160ms;
   --dur: 300ms;
   --dur-slow: 440ms;
+  --led-sequence: led-seq 4.8s steps(1) infinite;
 }
 
 /* ============================================================
@@ -433,7 +434,7 @@ input {
   z-index: 3;
   opacity: 0.22;
   pointer-events: none;
-  animation: led-seq 4.8s steps(1) infinite;
+  animation: var(--led-sequence);
 }
 
 .frame__led--tl { top: 7px; left: 7px; animation-delay: 0s; }

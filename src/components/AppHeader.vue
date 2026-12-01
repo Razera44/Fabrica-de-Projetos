@@ -322,7 +322,7 @@ export default {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bar__led { animation: led-solo 4.4s steps(1) infinite; }
+  .bar__led { animation: var(--led-sequence); }
 }
 
 @media (min-width: 960px) {
