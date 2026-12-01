@@ -194,14 +194,14 @@
 
       <!-- navegação -->
       <footer class="results__foot">
-        <button class="btn btn--ghost results__btn" @click="$emit('home')">
+        <button type="button" class="btn btn--ghost results__btn" @click="$emit('home')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           Voltar ao início
         </button>
 
-        <button class="btn btn--ghost results__btn results__restart" @click="$emit('restart')">
+        <button type="button" class="btn results__btn results__restart" @click="$emit('restart')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 4v6h6M20 20v-6h-6M4.5 15a8 8 0 0 0 14 3.5M19.5 9a8 8 0 0 0-14-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -469,24 +469,49 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   flex-wrap: wrap;
   margin-top: 34px;
-  padding-top: 26px;
+  padding-top: 22px;
   border-top: 1px solid var(--line);
 }
 
 .results__btn {
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
+  min-height: 48px;
+  gap: 9px;
+  padding: 0 17px;
   font-size: 12px;
-  min-height: 44px;
-  padding-left: 20px;
-  padding-right: 20px;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
-.results__foot {
-  gap: 12px;
+.results__btn svg {
+  flex: none;
+}
+
+.results__restart {
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 600;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.results__restart:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--panel));
+}
+
+.results__restart:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -4px;
+}
+
+@media (max-width: 480px) {
+  .results__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding-top: 16px;
+  }
 }
 
 @media (max-width: 560px) {

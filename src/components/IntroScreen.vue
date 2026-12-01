@@ -25,12 +25,12 @@
               <div class="eyebrow rise" style="--i: 1">Autoavaliação · 20 itens</div>
 
               <h1 class="display intro__title rise" style="--i: 2" tabindex="-1">
-                Descubra o que proteger primeiro na sua empresa.
+                Descubra o que proteger primeiro.
               </h1>
 
               <p class="intro__desc rise" style="--i: 3">
-                Itens objetivos sobre backup, senhas, antivírus e LGPD. Ao final o
-                sistema devolve uma nota de 0 a 100 e um plano de ação priorizado.
+                Avalie backup, senhas, antivírus e práticas de LGPD. Veja a nota da sua empresa,
+                de 0 a 100, e receba um plano de ação por prioridade.
               </p>
             </div>
 
@@ -258,15 +258,17 @@ export default {
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.055em;
+  max-width: 22ch;
   text-wrap: balance;
-  margin: 14px 0 14px;
+  margin: 12px 0 16px;
 }
 
 .intro__desc {
-  font-size: 12.5px;
+  max-width: 55ch;
+  margin: 0;
   color: var(--ink-mid);
-  line-height: 1.75;
-  max-width: 48ch;
+  font: 500 clamp(15px, 1.3vw, 17px)/1.6 Manrope, system-ui, sans-serif;
+  text-wrap: pretty;
 }
 
 /* ficha lateral */
@@ -489,11 +491,6 @@ export default {
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 48px;
     padding: 38px 32px 30px;
-  }
-
-  .intro__desc {
-    font-size: 13.5px;
-    max-width: 56ch;
   }
 
   .specs {
