@@ -318,6 +318,80 @@ export default {
   background: var(--accent);
 }
 
+@media (min-width: 960px) {
+  .bar {
+    --bar-content-width: min(100%, calc(var(--container) - 2 * var(--gutter)));
+    gap: 13px;
+    padding: 17px var(--gutter) 13px;
+  }
+
+  .bar__top,
+  .bar__bottom {
+    width: var(--bar-content-width);
+    max-width: none;
+  }
+
+  .bar__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .bar__brand,
+  .bar__tag,
+  .theme-toggle {
+    min-height: 54px;
+    border-radius: 30px;
+  }
+
+  .bar__brand {
+    justify-self: start;
+    gap: 11px;
+    padding: 6px 17px 6px 8px;
+    font-size: 21px;
+  }
+
+  .bar__brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .bar__tag {
+    padding-inline: 23px;
+    font-size: 11px;
+  }
+
+  .theme-toggle {
+    justify-self: end;
+    padding: 5px;
+  }
+
+  .theme-toggle__opt {
+    width: 39px;
+    height: 39px;
+  }
+
+  .theme-toggle__opt svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .bar__bottom {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+  }
+
+  .bar__seg:first-child { padding-inline-start: 0; }
+
+  .bar__seg--company {
+    flex: 1;
+    border: 0;
+  }
+
+  .bar__seg--status { padding-inline-end: 0; }
+}
+
 @media (max-width: 660px) {
   .bar__tag { display: none; }
   .bar__seg { padding: 0 9px; }
