@@ -1,5 +1,6 @@
 .startup[hidden],
-.startup__retry[hidden] {
+.startup__retry[hidden],
+.startup__enter[hidden] {
   display: none;
 }
 
@@ -104,4 +105,33 @@ html:has(.startup:not([hidden], .startup--exit)) {
   display: inline-block;
   margin-top: 12px;
   color: inherit;
+}
+
+.startup__enter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 17px;
+  padding: 7px 12px;
+  border: 1px solid var(--accent, #fff);
+  background: var(--accent, #fff);
+  color: var(--accent-ink, #0a0a0a);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.startup__enter:hover {
+  background: var(--panel-strong, #1a1b1c);
+  color: var(--ink, #f4f4f2);
+}
+
+.startup__enter kbd {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  font: inherit;
+  font-size: 10px;
 }

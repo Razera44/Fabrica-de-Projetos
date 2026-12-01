@@ -55,6 +55,9 @@
         <span id="startup-status" role="status">Carregando</span>
         <span id="startup-value" class="startup__value" aria-hidden="true">00%</span>
       </p>
+      <button id="startup-enter" class="startup__enter" type="button" aria-keyshortcuts="Enter" hidden>
+        Entrar <kbd aria-hidden="true">Enter ↵</kbd>
+      </button>
       <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
     </div>
   </div>
@@ -66,6 +69,8 @@
       const app = document.querySelector('#app')
       const status = document.querySelector('#startup-status')
       const value = document.querySelector('#startup-value')
+      const enterButton = document.querySelector('#startup-enter')
+      const retryLink = document.querySelector('#startup-retry')
       const cells = [...loader.querySelectorAll('.startup__track i')]
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const startedAt = performance.now()
@@ -89,22 +94,41 @@
         cancelAnimationFrame(frame)
         status.textContent = 'Falha ao carregar'
         value.hidden = true
-        document.querySelector('#startup-retry').hidden = false
+        retryLink.hidden = false
+      }
+
+      function enter() {
+        document.removeEventListener('keydown', onEnterKey)
+        enterButton.disabled = true
+        loader.inert = true
+        app.inert = false
+        app.querySelector('.intro__title')?.focus({ preventScroll: true })
+        if (reducedMotion) loader.remove()
+        else {
+          loader.classList.add('startup--exit')
+          setTimeout(() => loader.remove(), 250)
+        }
+      }
+
+      function onEnterKey(event) {
+        if (event.key !== 'Enter' || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+        event.preventDefault()
+        enter()
       }
 
       document.addEventListener('sentinela:ready', () => {
         clearTimeout(timeout)
-        const finish = () => {
+        setTimeout(() => {
           cancelAnimationFrame(frame)
+          retryLink.hidden = true
+          value.hidden = false
           paint(100)
-          app.inert = false
-          if (reducedMotion) loader.remove()
-          else {
-            loader.classList.add('startup--exit')
-            setTimeout(() => loader.remove(), 250)
-          }
-        }
-        setTimeout(finish, reducedMotion ? 0 : Math.max(0, 760 - (performance.now() - startedAt)))
+          status.textContent = 'Pronto'
+          enterButton.hidden = false
+          enterButton.addEventListener('click', enter, { once: true })
+          document.addEventListener('keydown', onEnterKey)
+          enterButton.focus({ preventScroll: true })
+        }, reducedMotion ? 0 : Math.max(0, 760 - (performance.now() - startedAt)))
       }, { once: true })
 
       const timeout = setTimeout(fail, 12000)

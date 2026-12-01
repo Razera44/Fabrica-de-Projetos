@@ -24,7 +24,7 @@
             <div class="ibody__main">
               <div class="eyebrow rise" style="--i: 1">Autoavaliação · 20 itens</div>
 
-              <h1 class="display intro__title rise" style="--i: 2">
+              <h1 class="display intro__title rise" style="--i: 2" tabindex="-1">
                 Descubra o que proteger primeiro na sua empresa.
               </h1>
 
@@ -184,7 +184,8 @@ export default {
     },
     // Enter inicia mesmo com o foco fora do campo; sem nome, foca o campo
     onKey(event) {
-      if (event.key !== 'Enter' || event.metaKey || event.ctrlKey) return
+      if (event.defaultPrevented || event.key !== 'Enter' || event.metaKey || event.ctrlKey) return
+      if (this.$el.closest('[inert]')) return
       const tag = (event.target.tagName || '').toLowerCase()
       // botões (inclusive o de tema) tratam o próprio Enter
       if (tag === 'input' || tag === 'button') return
