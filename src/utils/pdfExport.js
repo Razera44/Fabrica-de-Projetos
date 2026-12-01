@@ -217,7 +217,7 @@ export function exportResultsPdf({
   doc.setFont(FONT, 'bold')
   doc.setFontSize(18)
   doc.setTextColor(...INK)
-  doc.text('SEGURA.', marginX, y)
+  doc.text('Sentinela Security', marginX, y)
 
   doc.setFont(FONT, 'normal')
   doc.setFontSize(9)
@@ -465,7 +465,7 @@ export function exportResultsPdf({
     doc.setFontSize(7.5)
     doc.setTextColor(...INK_LO)
     // uma linha só, sem invadir a numeração de página à direita
-    const footerText = `SEGURA. · ${companyName || 'Empresa'} · ${issuedAt}`
+    const footerText = `Sentinela Security · ${companyName || 'Empresa'} · ${issuedAt}`
     doc.text(doc.splitTextToSize(footerText, contentWidth - 80)[0], marginX, 820, { charSpace: 0.3 })
     doc.text(`${i}/${total}`, pageWidth - marginX, 820, { align: 'right' })
   }

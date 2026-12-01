@@ -1,4 +1,4 @@
-# Segura. — Autoavaliação de Segurança Digital
+# Sentinela Security — Autoavaliação de Segurança Digital
 
 Questionário web para pequenas empresas avaliarem sua segurança digital. O projeto usa Vue 3 e Vite no frontend e Node.js, TypeScript, Express e MySQL na API.
 

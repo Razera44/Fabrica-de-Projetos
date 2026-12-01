@@ -8,8 +8,8 @@
         type="button"
         title="Voltar ao início"
         @click="$emit('home')"
-      >SEGURA<span class="bar__slash">//</span>DIAG</button>
-      <span v-else class="bar__badge">SEGURA<span class="bar__slash">//</span>DIAG</span>
+      >Sentinela Security</button>
+      <span v-else class="bar__badge">Sentinela Security</span>
 
       <span class="bar__tag">Diagnóstico de segurança digital</span>
       <span class="bar__strip"></span>
@@ -215,11 +215,6 @@ export default {
 
 .bar__badge--btn {
   cursor: pointer;
-}
-
-.bar__slash {
-  opacity: 0.45;
-  font-weight: 400;
 }
 
 .bar__tag {

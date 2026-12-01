@@ -25,7 +25,7 @@
               <div class="eyebrow rise" style="--i: 1">Autoavaliação · 20 itens</div>
 
               <h1 class="display intro__title rise" style="--i: 2">
-                Diagnóstico de <em>segurança digital</em> da sua empresa
+                Descubra <em>o que proteger primeiro</em> na sua empresa.
               </h1>
 
               <p class="intro__desc rise" style="--i: 3">
