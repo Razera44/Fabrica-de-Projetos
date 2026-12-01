@@ -122,10 +122,12 @@
 
         function showPage() {
           const fallback = setTimeout(revealPage, 1450)
-          loader.addEventListener('animationend', () => {
+          loader.addEventListener('animationend', function onExit(event) {
+            if (event.animationName !== 'startup-render') return
+            loader.removeEventListener('animationend', onExit)
             clearTimeout(fallback)
             revealPage()
-          }, { once: true })
+          })
           loader.classList.add('startup--rendering')
           app.classList.add('startup-page-rendering')
         }

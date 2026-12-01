@@ -99,11 +99,33 @@ html:has(.startup:not([hidden])) {
   display: none;
 }
 
+.startup--decoding::before {
+  position: absolute;
+  inset: 0;
+  background: url('/anjo-abertura.webp') center / min(110vw, 78vh, 760px) auto no-repeat;
+  mask-image: radial-gradient(ellipse min(55vw, 38vh) 45% at center, #000 38%, transparent 100%);
+  mix-blend-mode: screen;
+  animation: startup-angel 950ms ease-out both;
+  pointer-events: none;
+  content: '';
+}
+
+:root[data-theme="light"] .startup--decoding::before {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+
+@keyframes startup-angel {
+  from { opacity: 0; }
+  to { opacity: 0.34; }
+}
+
 .startup--decoding .startup__panel {
   display: none;
 }
 
 .startup--decoding .startup__wordmark {
+  position: relative;
   display: block;
   color: var(--ink, #f4f4f2);
   font: 600 clamp(17px, 4.7vw, 38px)/1.2 'Azeret Mono', ui-monospace, monospace;
