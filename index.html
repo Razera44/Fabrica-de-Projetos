@@ -99,6 +99,7 @@
       }
 
       function revealPage() {
+        cancelAnimationFrame(frame)
         loader.remove()
         app.classList.remove('startup-page-rendering')
         app.inert = false
@@ -115,9 +116,26 @@
         }
 
         const binary = loader.querySelector('.startup__binary')
-        binary.textContent = Array.from({ length: 64 }, () =>
-          Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(2).padStart(4, '0')).join(' ')
-        ).join('\n')
+        const rows = Array.from({ length: 64 }, () =>
+          Array.from({ length: 32 }, () => Math.floor(Math.random() * 16))
+        )
+        const renderStartedAt = performance.now()
+        let renderedStep = -1
+
+        function renderDigits(now) {
+          const step = Math.floor((now - renderStartedAt) / 85)
+          if (step !== renderedStep) {
+            renderedStep = step
+            binary.textContent = rows.map((row, y) => row.map((bits, x) => {
+              const wave = (x + Math.floor(y / 3)) % 8 === step % 8
+              const value = wave ? bits ^ (1 << (y % 4)) : bits
+              return value.toString(2).padStart(4, '0')
+            }).join(' ')).join('\n')
+          }
+          frame = requestAnimationFrame(renderDigits)
+        }
+
+        renderDigits(renderStartedAt)
 
         const fallback = setTimeout(revealPage, 1800)
         loader.addEventListener('animationend', () => {
