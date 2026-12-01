@@ -3,7 +3,7 @@
     <div class="bar__top">
       <component
         :is="showHome ? 'button' : 'span'"
-        class="bar__brand"
+        class="bar__frame bar__brand"
         :class="{ 'bar__brand--button': showHome }"
         :type="showHome ? 'button' : undefined"
         :title="showHome ? 'Voltar ao início' : undefined"
@@ -13,10 +13,10 @@
         <span>Sentinela Security</span>
       </component>
 
-      <span class="bar__tag">Diagnóstico de segurança digital</span>
+      <span class="bar__frame bar__tag">Diagnóstico de segurança digital</span>
 
       <button
-        class="theme-toggle"
+        class="bar__frame theme-toggle"
         type="button"
         :aria-label="toggleLabel"
         :title="toggleLabel"
@@ -58,7 +58,7 @@
         <dt>Empresa</dt>
         <dd :title="companyName || undefined">{{ companyName || '—' }}</dd>
       </div>
-      <div class="bar__seg bar__seg--status">
+      <div class="bar__frame bar__seg bar__seg--status">
         <dt><span class="bar__led" aria-hidden="true"></span><span class="bar__status-label">Status</span></dt>
         <dd>Online</dd>
       </div>
@@ -194,9 +194,27 @@ export default {
   display: flex;
   align-items: center;
   min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--panel);
+  border: 1px solid transparent;
+}
+
+.bar__frame {
+  --bar-cut: 9px;
+  --bar-fill: var(--panel);
+  position: relative;
+  isolation: isolate;
+  background: var(--line-strong);
+  clip-path: polygon(var(--bar-cut) 0, 100% 0, 100% calc(100% - var(--bar-cut)), calc(100% - var(--bar-cut)) 100%, 0 100%, 0 var(--bar-cut));
+}
+
+.bar__frame::before {
+  --inner-cut: calc(var(--bar-cut) - 1px);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--bar-fill);
+  clip-path: polygon(var(--inner-cut) 0, 100% 0, 100% calc(100% - var(--inner-cut)), calc(100% - var(--inner-cut)) 100%, 0 100%, 0 var(--inner-cut));
+  pointer-events: none;
+  content: '';
 }
 
 .bar__brand {
@@ -211,7 +229,6 @@ export default {
 .bar__brand img {
   flex: none;
   border: 1px solid var(--line-strong);
-  border-radius: 50%;
   background: #000;
 }
 
@@ -222,8 +239,16 @@ export default {
 
 .bar__brand--button:hover,
 .theme-toggle:hover {
-  border-color: var(--accent-line);
-  background: var(--panel-hover);
+  --bar-fill: var(--panel-hover);
+  background: var(--accent-line);
+}
+
+.bar__frame:focus-visible {
+  background: var(--accent);
+}
+
+.bar__frame:focus-visible::before {
+  inset: 1px;
 }
 
 .bar__tag {
@@ -251,7 +276,6 @@ export default {
   width: 32px;
   height: 32px;
   place-items: center;
-  border-radius: 50%;
   color: var(--ink-lo);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -298,9 +322,8 @@ export default {
 
 .bar__seg--status {
   padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+  --bar-cut: 5px;
+  border: 1px solid transparent;
 }
 
 .bar__seg--status dt {
@@ -322,7 +345,7 @@ export default {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bar__led { animation: var(--led-sequence); }
+  .bar__led { animation: led-solo 4.4s steps(1) infinite; }
 }
 
 @media (min-width: 960px) {
@@ -348,7 +371,7 @@ export default {
   .bar__tag,
   .theme-toggle {
     min-height: 54px;
-    border-radius: 30px;
+    --bar-cut: 11px;
   }
 
   .bar__brand {
