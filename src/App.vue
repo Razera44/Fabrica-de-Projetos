@@ -40,8 +40,6 @@
             key="done"
             :total="questions.length"
             @calculate="calculate"
-            @home="goHome"
-            @restart="restart"
           />
 
           <ResultsView

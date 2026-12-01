@@ -33,12 +33,12 @@
           <div class="qbody">
             <div class="qbody__main">
               <!-- o enunciado entra sozinho e se decodifica a partir de 1001 -->
-              <h1 class="display qprompt qstep" style="--d: 480ms">
+              <h1 class="display qprompt qstep" style="--d: 480ms" :aria-label="question.text">
                 <span class="qprompt__caret" aria-hidden="true">&gt;&gt;</span>
                 <span
                   :key="index"
                   class="qprompt__text"
-                  v-scramble="{ delay: 500, duration: 1100 }"
+                  v-scramble="{ delay: 500, duration: 1100, everyMount: true }"
                 >{{ question.text }}</span>
               </h1>
 

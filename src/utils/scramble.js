@@ -15,9 +15,8 @@ function options(value) {
 export const scramble = {
   mounted(el, binding) {
     const finalText = el.textContent || ''
-    if (!initialMount || !finalText.trim() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
     const opts = options(binding.value)
+    if ((!initialMount && !opts.everyMount) || !finalText.trim() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const chars = [...finalText]
     const progress = { value: 0 }
     let lastStep = -1
