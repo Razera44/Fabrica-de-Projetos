@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sentinela Security — Diagnóstico de Segurança Digital</title>
+  <link rel="stylesheet" href="/src/startup.css">
   <meta name="theme-color" content="#0a0a0a">
   <script>
     // Decide o tema ANTES da primeira pintura, para a página não nascer num
@@ -40,7 +41,78 @@
   <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500;600;700&amp;family=Manrope:wght@500&amp;display=swap" rel="stylesheet">
 </head>
 <body>
+  <div id="startup" class="startup" hidden>
+    <div class="startup__panel">
+      <div class="startup__brand">
+        <img src="%BASE_URL%favicon-anjo.png" width="42" height="42" alt="">
+        <strong>Sentinela Security</strong>
+      </div>
+      <div class="startup__track" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="startup__status">
+        <span id="startup-status" role="status">Carregando</span>
+        <span id="startup-value" class="startup__value" aria-hidden="true">00%</span>
+      </p>
+      <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
+    </div>
+  </div>
   <div id="app"></div>
+  <noscript>Ative o JavaScript para usar o diagnóstico da Sentinela Security.</noscript>
+  <script>
+    (() => {
+      const loader = document.querySelector('#startup')
+      const app = document.querySelector('#app')
+      const status = document.querySelector('#startup-status')
+      const value = document.querySelector('#startup-value')
+      const cells = [...loader.querySelectorAll('.startup__track i')]
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const startedAt = performance.now()
+      let frame
+      let lastProgress = -1
+
+      function paint(progress) {
+        if (progress === lastProgress) return
+        lastProgress = progress
+        value.textContent = String(progress).padStart(2, '0') + '%'
+        const filled = Math.floor(progress * cells.length / 100)
+        cells.forEach((cell, index) => cell.classList.toggle('is-filled', index < filled))
+      }
+
+      function tick(now) {
+        paint(Math.min(92, Math.floor((now - startedAt) / 8)))
+        frame = requestAnimationFrame(tick)
+      }
+
+      function fail() {
+        cancelAnimationFrame(frame)
+        status.textContent = 'Falha ao carregar'
+        value.hidden = true
+        document.querySelector('#startup-retry').hidden = false
+      }
+
+      document.addEventListener('sentinela:ready', () => {
+        clearTimeout(timeout)
+        const finish = () => {
+          cancelAnimationFrame(frame)
+          paint(100)
+          app.inert = false
+          if (reducedMotion) loader.remove()
+          else {
+            loader.classList.add('startup--exit')
+            setTimeout(() => loader.remove(), 250)
+          }
+        }
+        setTimeout(finish, reducedMotion ? 0 : Math.max(0, 760 - (performance.now() - startedAt)))
+      }, { once: true })
+
+      const timeout = setTimeout(fail, 12000)
+      app.inert = true
+      loader.hidden = false
+      if (!reducedMotion) frame = requestAnimationFrame(tick)
+    })()
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

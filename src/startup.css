@@ -1,0 +1,107 @@
+.startup[hidden],
+.startup__retry[hidden] {
+  display: none;
+}
+
+html:has(.startup:not([hidden], .startup--exit)) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.startup {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg-deep, #030304);
+  color: var(--ink, #f4f4f2);
+  font: 12px/1.6 'Azeret Mono', ui-monospace, monospace;
+}
+
+.startup__panel {
+  position: relative;
+  width: min(100%, 460px);
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid var(--line-strong, #444);
+  background: var(--panel, #0d0e0f);
+}
+
+.startup__panel::before,
+.startup__panel::after {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  content: '';
+}
+
+.startup__panel::before {
+  inset: -1px auto auto -1px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+}
+
+.startup__panel::after {
+  inset: auto -1px -1px auto;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+
+.startup__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 clamp(19px, 5vw, 28px)/1.1 Manrope, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.startup__brand img {
+  flex: none;
+  border: 1px solid var(--line, #333);
+  background: #000;
+}
+
+.startup__track {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin: 22px 0 10px;
+}
+
+.startup__track i {
+  height: 7px;
+  background: var(--line, #333);
+}
+
+.startup__track .is-filled {
+  background: var(--accent, #fff);
+}
+
+.startup__status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--ink-mid, #ccc);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.startup__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.startup--exit {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 230ms ease-out;
+}
+
+.startup__retry {
+  display: inline-block;
+  margin-top: 12px;
+  color: inherit;
+}
