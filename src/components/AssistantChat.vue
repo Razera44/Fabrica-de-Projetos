@@ -6,7 +6,7 @@
       <div ref="log" class="chat-messages" role="log" aria-live="polite">
         <p v-if="!messages.length" class="chat-intro">Pergunte sobre suas notas e os próximos passos para melhorar a segurança.</p>
         <p v-for="(message, index) in messages" :key="index" :class="['chat-message', `chat-message--${message.role}`]">
-          <strong>{{ message.role === 'user' ? 'Você' : 'Assistente' }}</strong><span>{{ message.text }}</span>
+          <strong>{{ message.role === 'user' ? 'Você' : 'Osmair Assistente' }}</strong><span>{{ message.text }}</span>
         </p>
         <p v-if="loading" class="chat-intro">O assistente está respondendo…</p>
       </div>
