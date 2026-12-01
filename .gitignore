@@ -2,3 +2,7 @@ node_modules
 dist/
 backend/ai.local.json
 backend/appsettings.Development.json
+
+.env
+.env.*
+!.env.example
