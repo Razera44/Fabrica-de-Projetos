@@ -3,8 +3,10 @@ export type Failure = 'temporary' | 'quota' | 'credentials' | 'request' | 'safet
 export class ProviderError extends Error {
   readonly kind: Failure
   readonly retryAfter: number
-  constructor(kind: Failure, retryAfter = 0) {
+  readonly status?: number
+  constructor(kind: Failure, retryAfter = 0, status?: number) {
     super(kind)
+    this.status = status
     this.kind = kind
     this.retryAfter = retryAfter
   }
@@ -18,6 +20,7 @@ function delay(value: string | null) {
 
 export async function readResponse(response: Response) {
   if (response.ok) return response.json()
+  const failure = (kind: Failure, retryAfter = 0) => new ProviderError(kind, retryAfter, response.status)
   let data
   try {
     data = await response.json()
@@ -27,10 +30,10 @@ export async function readResponse(response: Response) {
   const error = data?.error
   const reason = [error?.code, error?.type, error?.status, error?.message].filter(v => typeof v === 'string').join(' ')
   if (data?.promptFeedback?.blockReason || /safety|content[_ -]?(filter|policy)|moderat|blocked|prohibited/i.test(reason)) {
-    throw new ProviderError('safety')
+    throw failure('safety')
   }
   if (response.status === 413 || /context_length_exceeded|maximum context length|too many input tokens/i.test(reason)) {
-    throw new ProviderError('tokens')
+    throw failure('tokens')
   }
   const retry = delay(response.headers.get('retry-after'))
   if (response.status === 429) {
@@ -52,9 +55,9 @@ export async function readResponse(response: Response) {
         }
       }
     }
-    throw new ProviderError('quota', Math.max(...hints))
+    throw failure('quota', Math.max(...hints))
   }
-  if ([401, 403, 404].includes(response.status) || /API_KEY_INVALID|API key not valid/i.test(reason)) throw new ProviderError('credentials')
-  if ([500, 502, 503, 504, 408].includes(response.status)) throw new ProviderError('temporary', retry)
-  throw new ProviderError('request')
+  if ([401, 403, 404].includes(response.status) || /API_KEY_INVALID|API key not valid/i.test(reason)) throw failure('credentials')
+  if ([500, 502, 503, 504, 408].includes(response.status)) throw failure('temporary', retry)
+  throw failure('request')
 }

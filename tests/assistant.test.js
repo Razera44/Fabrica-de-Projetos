@@ -34,6 +34,7 @@ beforeAll(async () => {
 })
 afterAll(() => new Promise(resolve => server.close(resolve)))
 beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
   sequence++
   for (const name of ['AI_API_KEY', 'AI_MODEL', 'AI_PROVIDER_PRIORITY', 'AI_REQUEST_TIMEOUT_MS',
     'AI_PROVIDER_TIMEOUT_MS', 'AI_MAX_ATTEMPTS', 'AI_COOLDOWN_MS']) vi.stubEnv(name, '')
@@ -121,6 +122,10 @@ it('sanitiza erros dos dois provedores e mantém as chaves nos cabeçalhos', asy
     expect(url + init.body).not.toContain('chave-ficticia')
   }
   expect(log).not.toHaveBeenCalled()
+  expect(console.warn.mock.calls).toEqual([
+    ['assistente.falha', { provider: 'gemini', status: 500, reason: 'temporary' }],
+    ['assistente.falha', { provider: 'groq', status: 504, reason: 'temporary' }]
+  ])
 })
 it.each([['GEMINI_ENABLED', 'false'], ['GEMINI_API_KEY', '']])('ignora provedor com %s=%s', async (key, value) => {
   vi.stubEnv(key, value)
