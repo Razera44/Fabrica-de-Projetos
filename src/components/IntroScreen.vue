@@ -262,6 +262,8 @@ export default {
   margin: 15px 0 19px;
 }
 
+.intro__title span { display: inline-block; max-width: 100%; }
+
 .intro__title-lead {
   color: var(--ink-mid);
 }

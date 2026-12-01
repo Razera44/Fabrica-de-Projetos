@@ -42,25 +42,27 @@
 </head>
 <body>
   <div id="startup" class="startup" hidden>
+    <div class="startup__veil" aria-hidden="true"></div>
     <div class="startup__panel">
+      <svg class="startup__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 0 H100 V100 H50 M50 100 H0 V0 H50"/></svg>
       <div class="startup__brand">
         <img src="%BASE_URL%favicon-anjo.png" width="42" height="42" alt="">
-        <strong>Sentinela Security</strong>
+        <strong aria-label="Sentinela Security"><span aria-hidden="true">Sentinela</span> <span aria-hidden="true">Security</span></strong>
       </div>
       <div class="startup__track" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+        <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+        <span class="startup__sheen"></span>
       </div>
       <p class="startup__status">
-        <span id="startup-status" role="status">Carregando</span>
+        <span class="startup__signal"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path pathLength="1" d="M1.5 6.5 4.3 9 10.5 2.6"/></svg><span id="startup-status" role="status">Carregando</span></span>
         <span id="startup-value" class="startup__value" aria-hidden="true">00%</span>
       </p>
-      <button id="startup-enter" class="startup__enter" type="button" aria-keyshortcuts="Enter" hidden>
-        Entrar <kbd aria-hidden="true">Enter ↵</kbd>
+      <button id="startup-enter" class="startup__enter" type="button" aria-keyshortcuts="Enter" disabled>
+        <span>Entrar</span> <kbd aria-hidden="true">Enter ↵</kbd>
       </button>
       <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
     </div>
-    <div class="startup__wordmark" aria-hidden="true"><span>Sentinela Security</span><span class="startup__pending"></span></div>
   </div>
   <div id="app"></div>
   <noscript>Ative o JavaScript para usar o diagnóstico da Sentinela Security.</noscript>
@@ -68,117 +70,14 @@
     (() => {
       const loader = document.querySelector('#startup')
       const app = document.querySelector('#app')
-      const status = document.querySelector('#startup-status')
-      const value = document.querySelector('#startup-value')
-      const enterButton = document.querySelector('#startup-enter')
-      const retryLink = document.querySelector('#startup-retry')
-      const cells = [...loader.querySelectorAll('.startup__track i')]
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const startedAt = performance.now()
-      let frame
-      let lastProgress = -1
-
-      function paint(progress) {
-        if (progress === lastProgress) return
-        lastProgress = progress
-        value.textContent = String(progress).padStart(2, '0') + '%'
-        const filled = Math.floor(progress * cells.length / 100)
-        cells.forEach((cell, index) => cell.classList.toggle('is-filled', index < filled))
-      }
-
-      function tick(now) {
-        paint(Math.min(92, Math.floor((now - startedAt) / 8)))
-        frame = requestAnimationFrame(tick)
-      }
-
-      function fail() {
-        cancelAnimationFrame(frame)
-        status.textContent = 'Falha ao carregar'
-        value.hidden = true
-        retryLink.hidden = false
-      }
-
-      function revealPage() {
-        cancelAnimationFrame(frame)
-        loader.remove()
-        app.classList.remove('startup-page-rendering')
-        app.inert = false
-        app.querySelector('.intro__title')?.focus({ preventScroll: true })
-      }
-
-      function enter() {
-        document.removeEventListener('keydown', onEnterKey)
-        loader.inert = true
-
-        if (reducedMotion) {
-          revealPage()
-          return
-        }
-
-        const wordmark = loader.querySelector('.startup__wordmark')
-        const [decoded, pending] = wordmark.children
-        const characters = [...decoded.textContent]
-        const started = performance.now()
-        let lastStep = -1
-
-        function showPage() {
-          const fallback = setTimeout(revealPage, 1450)
-          loader.addEventListener('animationend', function onExit(event) {
-            if (event.animationName !== 'startup-render') return
-            loader.removeEventListener('animationend', onExit)
-            clearTimeout(fallback)
-            revealPage()
-          })
-          loader.classList.add('startup--rendering')
-          app.classList.add('startup-page-rendering')
-        }
-
-        function decode(now) {
-          const elapsed = now - started
-          const step = Math.min(14, Math.floor(elapsed / 60))
-          if (step !== lastStep) {
-            lastStep = step
-            const settled = Math.floor(step * characters.length / 14)
-            decoded.textContent = characters.slice(0, settled).join('')
-            pending.textContent = characters.slice(settled).map((char, index) => {
-              if (char === ' ') return char
-              return (index + settled + step) % 2 ? '1' : '0'
-            }).join('')
-          }
-
-          if (elapsed >= 980) showPage()
-          else frame = requestAnimationFrame(decode)
-        }
-
-        decode(started)
-        loader.classList.add('startup--decoding')
-      }
-
-      function onEnterKey(event) {
-        if (event.key !== 'Enter' || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
-        event.preventDefault()
-        enter()
-      }
-
-      document.addEventListener('sentinela:ready', () => {
-        clearTimeout(timeout)
-        setTimeout(() => {
-          cancelAnimationFrame(frame)
-          retryLink.hidden = true
-          value.hidden = false
-          paint(100)
-          status.textContent = 'Pronto'
-          enterButton.hidden = false
-          enterButton.addEventListener('click', enter, { once: true })
-          document.addEventListener('keydown', onEnterKey)
-          enterButton.focus({ preventScroll: true })
-        }, reducedMotion ? 0 : Math.max(0, 760 - (performance.now() - startedAt)))
-      }, { once: true })
-
-      const timeout = setTimeout(fail, 12000)
       app.inert = true
       loader.hidden = false
-      if (!reducedMotion) frame = requestAnimationFrame(tick)
+      const timeout = setTimeout(() => {
+        document.querySelector('#startup-status').textContent = 'Falha ao carregar'
+        document.querySelector('#startup-value').hidden = true
+        document.querySelector('#startup-retry').hidden = false
+      }, 12000)
+      document.addEventListener('sentinela:ready', () => clearTimeout(timeout), { once: true })
     })()
   </script>
   <script type="module" src="/src/main.js"></script>
