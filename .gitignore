@@ -1,6 +1,4 @@
 node_modules
 dist/
-backend/bin/
-backend/obj/
-backend/appsettings.Development.json
 backend/ai.local.json
+backend/appsettings.Development.json

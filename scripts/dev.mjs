@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const apiPort = Number(process.env.API_PORT ?? 5000)
 const children = []
 let stopping = false
 
@@ -25,8 +26,8 @@ function run(label, command, args) {
   })
 }
 
-if (await portOpen(5000)) console.log('API já está ativa na porta 5000.')
-else run('API', 'dotnet', ['run', '--project', 'backend', '--launch-profile', 'http'])
+if (await portOpen(apiPort)) console.log(`API já está ativa na porta ${apiPort}.`)
+else run('API', process.execPath, ['backend/server.ts'])
 run('Site', process.execPath, ['node_modules/vite/bin/vite.js', '--open'])
 
 function stop() {

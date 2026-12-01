@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs'
+import { Router } from 'express'
+import { ApiError } from './database.ts'
+
+export const assistant = Router()
+
+function localConfiguration(): { ApiKey?: string; Model?: string } {
+  try {
+    return JSON.parse(readFileSync('backend/ai.local.json', 'utf8')).AI ?? {}
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}
+    throw error
+  }
+}
+
+const messages: Record<number, string> = {
+  400: 'O Gemini recusou a solicitação. Confira o modelo e a chave.',
+  401: 'A chave do Gemini foi recusada.',
+  403: 'Esta chave não tem acesso ao modelo configurado.',
+  404: 'O modelo configurado não está disponível para esta chave.',
+  429: 'A cota do Gemini foi atingida. Aguarde um momento e tente novamente.',
+  503: 'O Gemini está temporariamente indisponível. Tente novamente em alguns segundos.'
+}
+
+interface GeminiResponse {
+  candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]
+}
+
+assistant.post('/assistente', async (req, res) => {
+  const question = typeof req.body?.pergunta === 'string' ? req.body.pergunta.trim() : ''
+  if (!question || question.length > 1000) {
+    throw new ApiError(400, 'Escreva uma pergunta de até 1000 caracteres.')
+  }
+
+  const config = localConfiguration()
+  const key = (process.env.AI_API_KEY ?? config.ApiKey)?.trim()
+  const model = (process.env.AI_MODEL ?? config.Model)?.trim()
+  if (!key || key === 'COLE_SUA_API_KEY_AQUI' || !model) {
+    throw new ApiError(503, 'Configure AI_API_KEY e AI_MODEL no servidor para usar o assistente.')
+  }
+
+  const company = typeof req.body.empresa === 'string' ? req.body.empresa : ''
+  const notes: unknown = req.body.notas ?? {}
+  const instruction = 'Você é um assistente de segurança digital para pequenas empresas. ' +
+    'Responda em português brasileiro, em até 120 palavras. Seja direto e prático. ' +
+    'Use as notas fornecidas como contexto, sem inventar dados. Para decisões críticas, recomende um profissional.'
+  const controller = AbortSignal.timeout(60_000)
+  let response: Response
+  try {
+    response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: [{ role: 'user', parts: [{ text: `Empresa: ${company}. Notas: ${JSON.stringify(notes)}. Pergunta: ${question}` }] }],
+          generationConfig: { maxOutputTokens: 384 }
+        }),
+        signal: controller
+      }
+    )
+  } catch {
+    if (controller.aborted) throw new ApiError(504, 'O Gemini demorou demais para responder.')
+    throw new ApiError(502, 'Não foi possível acessar o provedor de IA.')
+  }
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new ApiError(502, messages[response.status] ?? 'O provedor de IA está indisponível. Tente novamente.')
+  }
+
+  let answer: string | undefined
+  try {
+    const data = await response.json() as GeminiResponse
+    answer = data.candidates?.[0]?.content?.parts
+      ?.filter(part => !part.thought && typeof part.text === 'string')
+      .map(part => part.text?.trim())
+      .filter(Boolean)
+      .join('\n')
+  } catch {
+    if (controller.aborted) throw new ApiError(504, 'O Gemini demorou demais para responder.')
+    throw new ApiError(502, 'O provedor de IA retornou uma resposta inválida.')
+  }
+  if (!answer) throw new ApiError(502, 'O Gemini não retornou uma resposta. Tente reformular a pergunta.')
+  res.json({ resposta: answer })
+})

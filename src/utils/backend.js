@@ -1,4 +1,4 @@
-const base = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api')
+const base = import.meta.env.VITE_API_URL || '/api'
 
 async function request(path, options = {}) {
   let response
@@ -6,12 +6,12 @@ async function request(path, options = {}) {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options.headers }
   }) } catch {
-    throw new Error('Não foi possível conectar à API. Inicie o servidor ASP.NET na porta 5000.')
+    throw new Error('Não foi possível conectar à API. Inicie a API TypeScript na porta 5000.')
   }
   if (!response.ok) {
     const detail = (await response.text()).trim()
     if (response.status === 500 && (!detail || detail.includes('ECONNREFUSED') || detail.includes('proxy error')))
-      throw new Error('A API não está disponível na porta 5000. Inicie o servidor ASP.NET.')
+      throw new Error('A API está indisponível. Inicie a API TypeScript.')
     if (response.status === 503) throw new Error(detail || 'Configure AI_API_KEY e AI_MODEL no servidor para usar o assistente.')
     throw new Error(detail && detail.length < 250 ? detail : `Erro ${response.status} ao consultar a API.`)
   }
