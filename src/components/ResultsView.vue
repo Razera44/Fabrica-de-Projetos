@@ -7,19 +7,19 @@
         mas some ao recarregar a página. Exporte os dados para não perdê-la.
       </p>
 
-      <div class="results__row results__summary">
-        <!-- 00 · identificação -->
-        <div class="frame mod rise" style="--i: 0">
-          <span class="frame__led frame__led--solo"></span>
-          <div class="frame__in">
-            <div class="mhead">
-              <span class="index">00</span>
-              <span class="mhead__t" v-scramble="120">Relatório de diagnóstico</span>
-              <span class="mhead__fill"></span>
-              <span class="mhead__meta">Concluído</span>
-            </div>
-            <div class="hatch"></div>
-            <div class="mbody">
+      <div class="frame mod results__summary rise" style="--i: 0">
+        <span class="frame__led frame__led--solo"></span>
+        <div class="frame__in">
+          <div class="mhead">
+            <span class="index">00</span>
+            <span class="mhead__t" v-scramble="120">Relatório de diagnóstico</span>
+            <span class="mhead__fill"></span>
+            <span class="mhead__meta">Concluído</span>
+          </div>
+          <div class="hatch"></div>
+
+          <div class="results__summary-body">
+            <div class="mbody results__identity">
               <h1 class="display results__company" v-scramble="{ delay: 300, duration: 1900 }">{{ companyName }}</h1>
               <div class="results__meta">
                 <div class="readout">
@@ -33,21 +33,11 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- 01 · índice geral (o medidor não muda) -->
-        <div class="frame mod results__gauge rise" style="--i: 1">
-          <span class="frame__led frame__led--solo" data-led="1"></span>
-          <div class="frame__in">
-            <div class="mhead">
-              <span class="index">01</span>
-              <h2 class="mhead__t">Índice geral</h2>
-              <span class="mhead__fill"></span>
-              <span class="mhead__meta">0 – 100</span>
+            <div class="results__gauge">
+              <h2 class="results__gauge-title">Índice geral</h2>
+              <GaugeChart :score="overall" :delta="overallDelta" :delta-ref="previousDate" />
             </div>
-            <div class="hatch"></div>
-            <GaugeChart :score="overall" :delta="overallDelta" :delta-ref="previousDate" />
           </div>
         </div>
       </div>
@@ -56,7 +46,7 @@
         <span class="frame__led frame__led--solo" data-led="2"></span>
         <div class="frame__in">
           <div class="mhead">
-            <span class="index">02</span>
+            <span class="index">01</span>
             <h2 class="mhead__t">{{ priority.score < 100 ? 'O que fazer primeiro' : 'Como manter o resultado' }}</h2>
             <span class="mhead__fill"></span>
           </div>
@@ -89,7 +79,7 @@
             <span class="frame__led frame__led--solo" data-led="2"></span>
             <div class="frame__in">
               <div class="mhead">
-                <span class="index">03</span>
+                <span class="index">02</span>
                 <h2 class="mhead__t" v-scramble>Radar comparativo</h2>
                 <span class="mhead__fill"></span>
                 <label v-if="compareOptions.length" class="cmp">
@@ -121,7 +111,7 @@
               <span class="frame__led frame__led--solo" data-led="3"></span>
               <div class="frame__in">
                 <div class="mhead">
-                  <span class="index">04</span>
+                  <span class="index">03</span>
                   <h2 class="mhead__t" v-scramble>Notas por tema</h2>
                   <span class="mhead__fill"></span>
                   <span class="mhead__meta mhead__meta--long">Do mais frágil ao mais forte</span>
@@ -159,7 +149,7 @@
               <span class="frame__led frame__led--solo" data-led="4"></span>
               <div class="frame__in">
                 <div class="mhead">
-                  <span class="index">05</span>
+                  <span class="index">04</span>
                   <h2 class="mhead__t" v-scramble>Plano de ação</h2>
                   <span class="mhead__fill"></span>
                   <span class="mhead__meta">{{ actionPlan.length }} itens</span>
@@ -174,7 +164,7 @@
             <span class="frame__led frame__led--solo" data-led="5"></span>
             <div class="frame__in">
               <div class="mhead">
-                <span class="index">06</span>
+                <span class="index">05</span>
                 <h2 class="mhead__t" v-scramble>Mudanças nas respostas</h2>
                 <span class="mhead__fill"></span>
                 <span class="mhead__meta mhead__meta--long">vs {{ previousDate }}</span>
@@ -192,7 +182,7 @@
             <span class="frame__led frame__led--solo" data-led="6"></span>
             <div class="frame__in">
               <div class="mhead">
-                <span class="index">{{ previousEntry ? '07' : '06' }}</span>
+                <span class="index">{{ previousEntry ? '06' : '05' }}</span>
                 <h2 class="mhead__t" v-scramble>Histórico</h2>
                 <span class="mhead__fill"></span>
                 <span class="mhead__meta">{{ history.length === 1 ? '1 avaliação' : `${history.length} avaliações` }}</span>
@@ -218,7 +208,7 @@
         <span class="frame__led frame__led--solo" data-led="1"></span>
         <div class="frame__in">
           <div class="mhead">
-            <span class="index">{{ previousEntry ? '08' : '07' }}</span>
+            <span class="index">{{ previousEntry ? '07' : '06' }}</span>
             <h2 class="mhead__t" v-scramble>Arquivos</h2>
             <span class="mhead__fill"></span>
             <span class="mhead__meta mhead__meta--long">Relatório e backup</span>
@@ -569,10 +559,18 @@ export default {
 }
 
 @media (min-width: 880px) {
-  .results__summary {
+  .results__summary-body {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 14px;
+  }
+
+  .results__identity {
+    align-self: center;
+  }
+
+  .results__summary .results__gauge {
+    border-top: 0;
+    border-inline-start: 1px solid var(--line);
   }
 
   .results__priority-body {
@@ -620,8 +618,24 @@ export default {
   overflow-wrap: anywhere;
 }
 
+.results__gauge {
+  min-width: 0;
+  padding: 13px 12px 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.results__gauge-title {
+  margin: 0;
+  color: var(--ink-lo);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .results__gauge :deep(.gauge) {
-  padding: clamp(14px, 2.5vh, 22px) 0 clamp(16px, 2.5vh, 24px);
+  padding: 5px 0 0;
 }
 
 /* seletor de referência no cabeçalho do radar */
