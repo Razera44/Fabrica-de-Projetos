@@ -21,7 +21,26 @@ Use codificação de URL para caracteres especiais na senha. A variável `Connec
 
 `npm run dev` inicia a API na porta 5000 e o Vite encaminha `/api` para ela. Use `npm run dev:api` para iniciar só a API. Sem configuração do MySQL, o site continua salvando avaliações no navegador e avisa quando a sincronização falha.
 
-Para ativar o assistente, configure `AI_API_KEY` e `AI_MODEL` no ambiente da API. Uma configuração local existente em `backend/ai.local.json`, com as chaves `AI.ApiKey` e `AI.Model`, também é aceita. Mantenha a chave fora do Git.
+### Configuração do assistente
+
+Copie `.env.example` para `.env`, preencha as chaves e modelos dos provedores desejados e inicie a API com `node --env-file=.env backend/server.ts`. Para usar `npm run dev`, exporte as variáveis no ambiente do processo. As chaves pertencem exclusivamente ao servidor.
+
+| Variável | Uso |
+| --- | --- |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Chave e ID de um modelo Gemini com suporte a `generateContent`. A API também aceita `AI_API_KEY` e `AI_MODEL`, seguidos de `AI.ApiKey` e `AI.Model` em `backend/ai.local.json`. |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Chave e ID de um modelo de chat disponível na conta Groq. |
+| `GEMINI_ENABLED`, `GROQ_ENABLED` | Aceitam `true` (padrão) ou `false`. Provedores sem chave ou modelo são ignorados. |
+| `AI_PROVIDER_PRIORITY` | Lista ordenada. Padrão `gemini,groq`. Para inverter, use `groq,gemini`. |
+| `AI_REQUEST_TIMEOUT_MS` | Orçamento total das chamadas de IA em milissegundos. Padrão 45000, máximo 50000. |
+| `AI_PROVIDER_TIMEOUT_MS` | Prazo de cada tentativa. Padrão 20000, limitado pelo orçamento restante. |
+| `AI_MAX_ATTEMPTS` | 1 ou 2 (padrão). Cada provedor recebe no máximo uma tentativa por pergunta. |
+| `AI_COOLDOWN_MS` | Pausa inicial após falhas transitórias. Padrão 60000, máximo 86400000. |
+
+Escolha IDs habilitados para sua conta nos catálogos oficiais. Para trocar de modelo, atualize a variável correspondente e reinicie a API ou faça um novo deploy. Os limites e preços dependem do provedor, modelo e conta. [Modelos Gemini](https://ai.google.dev/gemini-api/docs/models) · [Modelos Groq](https://console.groq.com/docs/models)
+
+O backend envia a pergunta e o mesmo contexto ao próximo provedor disponível em sequência quando encontra uma falha recuperável. Após falhas consecutivas, a pausa cresce exponencialmente com uma variação aleatória e respeita o prazo de espera informado pela API. Ao término, uma única requisição por instância testa a recuperação. Erros de chave, permissão ou modelo suspendem o provedor até a troca de chave/modelo ou reinício da instância. Recusas de segurança e limites de contexto ou de saída encerram a solicitação.
+
+Cada instância da Vercel mantém seu próprio estado em memória. Uma inicialização a frio reinicia esse estado. O orçamento máximo de IA reserva dez segundos do limite de execução de 60 segundos para outras etapas.
 
 ## Build e execução
 
@@ -37,4 +56,4 @@ O build gera o site em `dist/` e compila a API em `backend/dist/`. Sirva o site 
 
 Use o preset Vite com a raiz do repositório. A Vercel publica o frontend em `dist/` e executa as rotas `/api/*` em uma função Node.js no mesmo domínio.
 
-Em **Settings → Environment Variables**, configure `AI_API_KEY` como segredo e `AI_MODEL` com o ID do modelo em **Production**. A sincronização com MySQL exige `DATABASE_URL` com um banco acessível pela API na Vercel. As alterações nas variáveis valem a partir do próximo deploy.
+Em **Settings → Environment Variables**, cadastre as chaves de API como segredos e os IDs dos modelos da tabela acima em **Production**. Para testar em **Preview**, configure também esse ambiente. Use os nomes de servidor da tabela, sem prefixo `VITE_`. A sincronização com MySQL exige `DATABASE_URL` com um banco acessível pela API na Vercel. As alterações nas variáveis valem a partir do próximo deploy.
