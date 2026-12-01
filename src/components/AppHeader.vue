@@ -1,26 +1,22 @@
 <template>
   <header class="bar">
-    <!-- fileira 1: identificação -->
     <div class="bar__top">
-      <button
-        v-if="showHome"
-        class="bar__badge bar__badge--btn"
-        type="button"
-        title="Voltar ao início"
-        @click="$emit('home')"
-      >Sentinela Security</button>
-      <span v-else class="bar__badge">Sentinela Security</span>
+      <component
+        :is="showHome ? 'button' : 'span'"
+        class="bar__brand"
+        :class="{ 'bar__brand--button': showHome }"
+        :type="showHome ? 'button' : undefined"
+        :title="showHome ? 'Voltar ao início' : undefined"
+        @click="showHome && $emit('home')"
+      >
+        <img :src="brandIcon" width="29" height="29" alt="">
+        <span>Sentinela Security</span>
+      </component>
 
       <span class="bar__tag">Diagnóstico de segurança digital</span>
-      <span class="bar__strip"></span>
 
-      <!-- três estados em ciclo: automático -> claro -> escuro -> automático.
-           O automático vem primeiro porque é o padrão e porque a ordem da
-           esquerda para a direita é a mesma do ciclo, o que torna o próximo
-           clique previsível. -->
       <button
         class="theme-toggle"
-        :class="{ 'is-light': isLight }"
         type="button"
         :aria-label="toggleLabel"
         :title="toggleLabel"
@@ -47,24 +43,26 @@
         </span>
       </button>
 
-      <span class="bar__leds"><i></i><i></i><i></i></span>
     </div>
 
-    <!-- fileira 2: leituras -->
-    <div class="bar__bottom">
-      <span class="bar__seg">
-        Sessão <span class="bar__dots"></span> <b>{{ sessionId }}</b>
-      </span>
-      <span class="bar__seg bar__seg--time">
-        Início <span class="bar__dots"></span> <b>{{ startedAt }}</b>
-      </span>
-      <span class="bar__seg bar__seg--company">
-        Empresa <span class="bar__dots"></span> <b>{{ companyName || '—' }}</b>
-      </span>
-      <span class="bar__seg bar__seg--end">
-        <span class="bar__led"></span> Online
-      </span>
-    </div>
+    <dl class="bar__bottom">
+      <div class="bar__seg">
+        <dt>Sessão</dt>
+        <dd>{{ sessionId }}</dd>
+      </div>
+      <div class="bar__seg bar__seg--time">
+        <dt>Início</dt>
+        <dd>{{ startedAt }}</dd>
+      </div>
+      <div class="bar__seg bar__seg--company">
+        <dt>Empresa</dt>
+        <dd :title="companyName || undefined">{{ companyName || '—' }}</dd>
+      </div>
+      <div class="bar__seg bar__seg--status">
+        <dt><span class="bar__led" aria-hidden="true"></span><span class="bar__status-label">Status</span></dt>
+        <dd>Online</dd>
+      </div>
+    </dl>
   </header>
 </template>
 
@@ -102,6 +100,7 @@ export default {
     const p = n => String(n).padStart(2, '0')
     return {
       // identificador da execução: decorativo, dá contexto de sessão
+      brandIcon: `${import.meta.env.BASE_URL}favicon-anjo.png`,
       sessionId: '0x' + Math.floor(Math.random() * 0xfff).toString(16).toUpperCase().padStart(3, '0'),
       startedAt: `${p(d.getHours())}:${p(d.getMinutes())}`,
       // modo escolhido: 'auto' | 'light' | 'dark'. Sem chave gravada, é automático.
@@ -112,9 +111,6 @@ export default {
     }
   },
   computed: {
-    isLight() {
-      return this.theme === 'light'
-    },
     toggleLabel() {
       return ROTULO[this.modo]
     }
@@ -173,128 +169,89 @@ export default {
 </script>
 
 <style scoped>
-/* a barra ocupa a largura da janela: é a moldura do instrumento,
-   não faz parte da coluna de leitura */
 .bar {
   position: relative;
   z-index: 2;
-  /* fundo próprio: sem ele os fios e os sinais do fundo animado passavam
-     por trás da barra e piscavam no meio das leituras */
-  background: var(--bg);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px clamp(10px, 3vw, 28px) 10px;
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 
-/* ---------- fileira 1 ---------- */
 .bar__top {
   display: flex;
-  align-items: stretch;
-  gap: 14px;
-  height: 40px;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-lo);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
 }
 
-.bar__badge {
+.bar__brand,
+.bar__tag,
+.theme-toggle {
   display: flex;
   align-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0 26px 0 var(--gutter);
-  border: none;
-  white-space: nowrap;
-  /* corte diagonal na saída do bloco */
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
 }
 
-.bar__badge--btn {
+.bar__brand {
+  gap: 9px;
+  padding: 5px 13px 5px 6px;
+  color: var(--ink);
+  font: 500 17px/1.15 Manrope, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.bar__brand img {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #000;
+}
+
+.bar__brand--button,
+.theme-toggle {
   cursor: pointer;
+}
+
+.bar__brand--button:hover,
+.theme-toggle:hover {
+  border-color: var(--accent-line);
+  background: var(--panel-hover);
 }
 
 .bar__tag {
-  align-self: center;
-  padding: 3px 9px;
-  border: 1px solid var(--line-strong);
+  padding: 0 19px;
   color: var(--ink-mid);
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* hachura correndo para a direita, preenchendo o vão.
-   Mesma técnica da .hatch global: o desenho anda numa camada própria por
-   transform. Animar background-position redesenhava os traços de 1px a
-   cada quadro e a faixa inteira cintilava — e como ela atravessa o topo
-   de ponta a ponta, o topo inteiro parecia piscar. */
-.bar__strip {
-  align-self: center;
-  flex: 1;
-  min-width: 20px;
-  height: 9px;
-  position: relative;
-  overflow: hidden;
-}
-
-.bar__strip::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: -9.9px;
-  background-image: repeating-linear-gradient(-45deg, rgba(var(--fx), var(--hatch-a)) 0 1px, transparent 1px 7px);
-  background-size: 9.9px 9.9px;
-  will-change: transform;
-  animation: hatch-run 3.2s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bar__strip::before {
-    animation: none;
-    transform: none;
-  }
-}
-
-/* botão de tema: a área clicável ocupa a altura toda da faixa; o desenho
-   é um seletor de duas posições (lua / sol) com a ativa preenchida */
 .theme-toggle {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  flex-shrink: 0;
+  flex: none;
+  padding: 4px;
   -webkit-tap-highlight-color: transparent;
 }
 
 .theme-toggle__track {
   display: flex;
-  border: 1px solid var(--line-strong);
-  transition: border-color var(--dur) var(--ease);
-}
-
-.theme-toggle:hover .theme-toggle__track {
-  border-color: var(--accent-line);
-}
-
-.theme-toggle:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: -4px;
+  gap: 2px;
 }
 
 .theme-toggle__opt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 22px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
   color: var(--ink-lo);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -304,112 +261,76 @@ export default {
   color: var(--accent-ink);
 }
 
-.bar__leds {
-  align-self: center;
-  display: flex;
-  gap: 4px;
-  padding-right: var(--gutter);
-  flex-shrink: 0;
-}
-
-.bar__leds i {
-  width: 4px;
-  height: 4px;
-  background: var(--accent);
-  opacity: 0.22;
-  animation: led-seq-bar 3.6s steps(1) infinite;
-}
-
-.bar__leds i:nth-child(2) { animation-delay: 1.2s; }
-.bar__leds i:nth-child(3) { animation-delay: 2.4s; }
-
-@keyframes led-seq-bar {
-  0%, 22% { opacity: 1; box-shadow: 0 0 10px 1px rgba(var(--fx), calc(0.9 * var(--glow-k))); }
-  23%, 100% { opacity: 0.22; box-shadow: none; }
-}
-
-/* ---------- fileira 2 ---------- */
 .bar__bottom {
   display: flex;
-  align-items: stretch;
-  border-top: 1px solid var(--line);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  min-width: 0;
+  max-width: min(100%, 720px);
+  margin: 0;
   color: var(--ink-lo);
+  font-size: 10px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
 }
 
 .bar__seg {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 18px;
-  border-right: 1px solid var(--line);
-  white-space: nowrap;
+  align-items: center;
+  gap: 7px;
   min-width: 0;
+  padding: 0 13px;
+  border-inline-end: 1px solid var(--line);
+  white-space: nowrap;
 }
 
-.bar__seg:first-child {
-  padding-left: var(--gutter);
+.bar__seg:not(.bar__seg--company),
+.bar__seg dt {
+  flex: none;
 }
 
-.bar__seg b {
+.bar__seg dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
   color: var(--ink);
   font-weight: 500;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.bar__dots {
-  width: 34px;
+.bar__seg--status {
+  border: 0;
+}
+
+.bar__seg--status dt {
+  display: flex;
+}
+
+.bar__status-label {
+  position: absolute;
+  width: 1px;
   height: 1px;
-  border-bottom: 1px dotted var(--line-strong);
-  transform: translateY(-3px);
-}
-
-.bar__seg--company {
-  min-width: 0;
-  flex-shrink: 1;
-}
-
-.bar__seg--end {
-  border-right: none;
-  margin-left: auto;
-  align-items: center;
-  padding-right: var(--gutter);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .bar__led {
   width: 5px;
   height: 5px;
   background: var(--accent);
-  animation: led-pulse 2.4s steps(1) infinite;
 }
 
-@keyframes led-pulse {
-  0%, 55% { opacity: 1; }
-  56%, 100% { opacity: 0.2; }
-}
-
-@media (max-width: 820px) {
+@media (max-width: 660px) {
   .bar__tag { display: none; }
+  .bar__seg { padding: 0 9px; }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 470px) {
   .bar__seg--time { display: none; }
-  .bar__seg { padding: 8px 12px; }
-  .bar__dots { width: 20px; }
+  .bar__bottom { font-size: 9px; }
+  .bar__seg { gap: 5px; padding: 0 7px; }
 }
 
-@media (max-width: 420px) {
-  .bar__badge { font-size: 10.5px; padding-right: 20px; }
-  .bar__seg--company .bar__dots { display: none; }
-
-  /* O terceiro estado do seletor somou 28px à fileira, e em 320px isso
-     passava 11px da largura da tela. Aqui as células encolhem e o vão entre
-     os blocos aperta: medido em 320px, a fileira volta para 303px. */
-  .bar__top { gap: 10px; }
-  .theme-toggle { padding: 0 4px; }
-  .theme-toggle__opt { width: 24px; }
+@media (max-width: 350px) {
+  .bar__brand { font-size: 15px; }
+  .theme-toggle__opt { width: 27px; }
 }
 </style>
