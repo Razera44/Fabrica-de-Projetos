@@ -4,7 +4,7 @@
   display: none;
 }
 
-html:has(.startup:not([hidden], .startup--exit)) {
+html:has(.startup:not([hidden])) {
   overflow: hidden;
   scrollbar-gutter: auto;
 }
@@ -95,10 +95,36 @@ html:has(.startup:not([hidden], .startup--exit)) {
   font-variant-numeric: tabular-nums;
 }
 
-.startup--exit {
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 230ms ease-out;
+.startup__binary {
+  display: none;
+}
+
+.startup--rendering {
+  overflow: hidden;
+  animation: startup-render 780ms cubic-bezier(0.6, 0, 0.2, 1) 90ms both;
+}
+
+.startup--rendering .startup__panel {
+  visibility: hidden;
+}
+
+.startup--rendering .startup__binary {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 16px;
+  overflow: hidden;
+  color: var(--ink-lo, #aaa);
+  background: repeating-linear-gradient(0deg, transparent 0 23px, var(--line-soft, #181818) 23px 24px);
+  font: 500 clamp(10px, 1.2vw, 15px)/24px 'Azeret Mono', ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+}
+
+@keyframes startup-render {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(100% 0 0); }
 }
 
 .startup__retry {

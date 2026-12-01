@@ -60,6 +60,7 @@
       </button>
       <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
     </div>
+    <pre class="startup__binary" aria-hidden="true"></pre>
   </div>
   <div id="app"></div>
   <noscript>Ative o JavaScript para usar o diagnóstico da Sentinela Security.</noscript>
@@ -97,17 +98,32 @@
         retryLink.hidden = false
       }
 
-      function enter() {
-        document.removeEventListener('keydown', onEnterKey)
-        enterButton.disabled = true
-        loader.inert = true
+      function revealPage() {
+        loader.remove()
         app.inert = false
         app.querySelector('.intro__title')?.focus({ preventScroll: true })
-        if (reducedMotion) loader.remove()
-        else {
-          loader.classList.add('startup--exit')
-          setTimeout(() => loader.remove(), 250)
+      }
+
+      function enter() {
+        document.removeEventListener('keydown', onEnterKey)
+        loader.inert = true
+
+        if (reducedMotion) {
+          revealPage()
+          return
         }
+
+        const binary = loader.querySelector('.startup__binary')
+        binary.textContent = Array.from({ length: 64 }, () =>
+          Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(2).padStart(4, '0')).join(' ')
+        ).join('\n')
+
+        const fallback = setTimeout(revealPage, 1000)
+        loader.addEventListener('animationend', () => {
+          clearTimeout(fallback)
+          revealPage()
+        }, { once: true })
+        loader.classList.add('startup--rendering')
       }
 
       function onEnterKey(event) {
