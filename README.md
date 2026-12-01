@@ -14,7 +14,6 @@ Use Node.js 22.18 ou superior e, para sincronizar avaliações, MySQL 8. Crie um
 
 ```bash
 npm ci
-export DATABASE_URL='mysql://usuario:senha@127.0.0.1:3306/segura'
 npm run dev
 ```
 
