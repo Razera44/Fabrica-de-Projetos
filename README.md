@@ -33,3 +33,9 @@ npm run start:api
 ```
 
 O build gera o site em `dist/` e compila a API em `backend/dist/`. Sirva o site e encaminhe `/api` para a API. Se os dois estiverem em domínios diferentes, defina `VITE_API_URL` com a URL da API incluindo `/api` durante o build e informe a origem do site em `API_CORS_ORIGINS` na API. Configure `API_HOST` e `API_PORT` se precisar alterar o endereço padrão `127.0.0.1:5000`.
+
+## Deploy na Vercel
+
+Use o preset Vite com a raiz do repositório. A Vercel publica o frontend em `dist/` e executa as rotas `/api/*` em uma função Node.js no mesmo domínio.
+
+Em **Settings → Environment Variables**, configure `AI_API_KEY` como segredo e `AI_MODEL` com o ID do modelo em **Production**. A sincronização com MySQL exige `DATABASE_URL` com um banco acessível pela API na Vercel. As alterações nas variáveis valem a partir do próximo deploy.
