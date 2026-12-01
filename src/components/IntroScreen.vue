@@ -252,16 +252,21 @@ export default {
 }
 
 .intro__title {
-  font-size: clamp(19px, 2.4vw, 34px);
-  line-height: 1.3;
-  letter-spacing: -0.05em;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(24px, 3.15vw, 40px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   margin: 14px 0 14px;
 }
 
 .intro__title em {
   font-style: normal;
-  border-bottom: 2px solid var(--accent);
-  padding-bottom: 2px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
 }
 
 .intro__desc {
