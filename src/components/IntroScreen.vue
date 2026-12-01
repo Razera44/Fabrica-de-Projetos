@@ -285,7 +285,7 @@ export default {
   }
 
   .intro__title {
-    font-size: clamp(38px, 11cqi, 84px);
+    font-size: clamp(30px, min(6vw, 11cqi), 84px);
   }
 
   .intro__title span {
