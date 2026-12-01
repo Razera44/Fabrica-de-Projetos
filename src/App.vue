@@ -53,6 +53,7 @@
             :current-id="currentId"
             :persisted="persisted"
             @history-updated="history = $event"
+            @ask-assistant="assistantRequest = $event"
             :questions="questions"
             :answers="answers"
             @restart="restart"
@@ -61,7 +62,12 @@
         </Transition>
       </main>
     </div>
-    <AssistantChat v-if="view === 'results'" :scores="themeScores" :company-name="companyName" />
+    <AssistantChat
+      v-if="view === 'results'"
+      :scores="themeScores"
+      :company-name="companyName"
+      :context-request="assistantRequest"
+    />
   </div>
 </template>
 
@@ -99,6 +105,7 @@ export default {
       persisted: true,
       themeScores: {},
       overall: 0,
+      assistantRequest: null,
       // sentido da última navegação: define de que lado o próximo card entra
       navDirection: 'fwd'
     }
@@ -175,12 +182,14 @@ export default {
       }
     },
     restart() {
+      this.assistantRequest = null
       this.answers = new Array(this.questions.length).fill(null)
       this.current = 0
       this.navDirection = 'fwd'
       this.view = 'quiz'
     },
     goHome() {
+      this.assistantRequest = null
       this.view = 'intro'
     }
   }

@@ -6,13 +6,13 @@
           <img :src="avatar" alt="" width="42" height="42" class="chat-avatar">
           <div class="chat-heading">
             <h2 id="chat-title">Osmair Assistente</h2>
-            <p>Ajuda sobre sua avaliação</p>
+            <p>{{ context ? `Orientação sobre ${context.tema}` : 'Ajuda sobre sua avaliação' }}</p>
           </div>
           <button type="button" class="chat-close" aria-label="Fechar chat" @click="close">×</button>
         </header>
 
         <div ref="log" class="chat-messages" role="log" aria-label="Conversa com Osmair Assistente">
-          <div v-if="!messages.length" class="chat-welcome">
+          <div v-if="!messages.length && !context" class="chat-welcome">
             <p>O que você quer melhorar?</p>
             <div class="chat-suggestions">
               <button v-for="suggestion in suggestions" :key="suggestion" type="button" @click="send(suggestion)">
@@ -51,10 +51,14 @@
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { askAssistant } from '../utils/backend.js'
 
-const props = defineProps({ scores: { type: Object, required: true }, companyName: { type: String, required: true } })
+const props = defineProps({
+  scores: { type: Object, required: true },
+  companyName: { type: String, required: true },
+  contextRequest: { type: Object, default: null }
+})
 const avatar = `${import.meta.env.BASE_URL}favicon-anjo.png`
 const suggestions = [
   'O que devo melhorar primeiro?',
@@ -69,6 +73,15 @@ const messages = ref([])
 const input = ref(null)
 const log = ref(null)
 const launcher = ref(null)
+const context = ref(null)
+
+watch(() => props.contextRequest, request => {
+  if (!request) return
+  context.value = request.context
+  question.value = request.question
+  error.value = ''
+  show()
+}, { immediate: true })
 
 async function show() {
   open.value = true
@@ -81,7 +94,9 @@ async function close() {
   if (!open.value) return
   open.value = false
   await nextTick()
-  launcher.value?.focus({ preventScroll: true })
+  const trigger = props.contextRequest?.trigger
+  const target = trigger?.isConnected ? trigger : launcher.value
+  target?.focus({ preventScroll: true })
 }
 
 async function scrollToEnd() {
@@ -99,6 +114,7 @@ async function send(value) {
   const text = value.trim()
   if (!text || loading.value) return
 
+  const selectedContext = context.value
   messages.value.push({ role: 'user', text })
   question.value = ''
   error.value = ''
@@ -109,7 +125,7 @@ async function send(value) {
   }
 
   try {
-    const result = await askAssistant(text, props.scores, props.companyName)
+    const result = await askAssistant(text, props.scores, props.companyName, selectedContext)
     messages.value.push({ role: 'assistant', text: result.resposta || 'Não foi possível gerar uma resposta.' })
   } catch (cause) {
     error.value = cause.message || 'Não foi possível consultar o assistente.'

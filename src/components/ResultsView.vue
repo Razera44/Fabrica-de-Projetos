@@ -1,22 +1,13 @@
 <template>
   <section class="results">
     <div class="results__inner container">
-      <!--
-        Uma linguagem de caixa só: todo bloco é a mesma moldura de 2px com
-        cabeçalho numerado e um led. Antes a tela misturava moldura, card
-        vermelho, grade de cards e painéis — quatro caixas diferentes.
-      -->
-
-      <!-- 00 + 01: cabeçalho do relatório. Lado a lado no desktop, onde
-           cabem confortavelmente como um par — identificação explica o
-           medidor ao lado, em vez de rolar a tela entre os dois. -->
       <p v-if="!persisted" class="results__warn rise" style="--i: 0" role="alert">
         <b>Não foi possível salvar esta avaliação.</b>
         O armazenamento do navegador está cheio ou bloqueado: ela aparece aqui,
         mas some ao recarregar a página. Exporte os dados para não perdê-la.
       </p>
 
-      <div class="results__row">
+      <div class="results__row results__summary">
         <!-- 00 · identificação -->
         <div class="frame mod rise" style="--i: 0">
           <span class="frame__led frame__led--solo"></span>
@@ -35,7 +26,7 @@
                   <span class="readout__k">Emitido</span><span class="readout__dots"></span><span class="readout__v">{{ issuedAt }}</span>
                 </div>
                 <div class="readout">
-                  <span class="readout__k">Itens</span><span class="readout__dots"></span><span class="readout__v">20/20</span>
+                  <span class="readout__k">Itens</span><span class="readout__dots"></span><span class="readout__v">{{ questions.length }}/{{ questions.length }}</span>
                 </div>
                 <div v-if="responsavel" class="readout results__resp">
                   <span class="readout__k">Responsável</span><span class="readout__dots"></span><span class="readout__v">{{ responsavel }}</span>
@@ -57,125 +48,177 @@
             </div>
             <div class="hatch"></div>
             <GaugeChart :score="overall" :delta="overallDelta" :delta-ref="previousDate" />
-            <!-- os pesos viram rodapé da caixa, em vez de um parágrafo solto -->
-            <div class="mfoot">
-              <span>Pesos no cálculo:</span>
-              <span v-for="theme in themes" :key="theme"><b>{{ theme }} {{ weightLabel(theme) }}</b></span>
-            </div>
           </div>
         </div>
       </div>
 
-      <!-- 02 · radar comparativo -->
-      <div class="frame mod" v-reveal>
+      <div v-if="priority" class="frame mod results__priority rise" style="--i: 2">
         <span class="frame__led frame__led--solo" data-led="2"></span>
         <div class="frame__in">
           <div class="mhead">
             <span class="index">02</span>
-            <h2 class="mhead__t" v-scramble>Radar comparativo</h2>
+            <h2 class="mhead__t">{{ priority.score < 100 ? 'O que fazer primeiro' : 'Como manter o resultado' }}</h2>
             <span class="mhead__fill"></span>
-            <label v-if="compareOptions.length" class="cmp">
-              <span class="cmp__k">Comparar com</span>
-              <select v-model="referenceId" class="cmp__sel" aria-label="Avaliação de referência">
-                <option v-for="o in compareOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
-              </select>
-            </label>
-            <span v-else class="mhead__meta">Sem referência</span>
           </div>
-          <RadarChart
-            :scores="themeScores"
-            :previous="previousScores"
-            :previous-date="previousDate"
-            :questions="questions"
-            :answers="answers"
-          />
+          <div class="mbody results__priority-body">
+            <div>
+              <p class="results__priority-theme">{{ priority.theme }} · {{ priority.score }}/100</p>
+              <h3>{{ priority.title }}</h3>
+              <p>{{ priority.desc }}</p>
+              <div v-if="priority.evidence" class="results__evidence">
+                <strong>Resposta que merece atenção · {{ priority.evidence.score }}/100</strong>
+                <p>{{ priority.evidence.question }}</p>
+                <p>{{ priority.evidence.answer }}</p>
+              </div>
+            </div>
+            <button type="button" class="btn results__btn results__restart" @click="askAboutAction(priority, $event)">
+              <span aria-hidden="true">✦</span> Como faço isso?
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- 03 + 04: análise. Notas por tema explicam de onde vêm as
-           prioridades do plano ao lado. -->
-      <div class="results__row">
-        <!-- 03 · notas por tema -->
-        <div class="frame mod" v-reveal>
-          <span class="frame__led frame__led--solo" data-led="3"></span>
-          <div class="frame__in">
-            <div class="mhead">
-              <span class="index">03</span>
-              <h2 class="mhead__t" v-scramble>Notas por tema</h2>
-              <span class="mhead__fill"></span>
-              <span class="mhead__meta mhead__meta--long">Do mais frágil ao mais forte</span>
-            </div>
-            <div class="rows">
-              <ThemeCard
-                v-for="(theme, i) in rankedThemes"
-                :key="theme"
-                :theme="theme"
-                :score="themeScores[theme]"
-                :is-weakest="theme === weakestTheme"
-                :index="i"
+      <details class="results__analysis" @toggle="refreshReveals">
+        <summary class="results__analysis-toggle">
+          <span>Ver análise completa</span>
+          <small>Radar, respostas por tema e histórico</small>
+        </summary>
+        <div class="results__analysis-content">
+          <!-- radar comparativo -->
+          <div class="frame mod" v-reveal>
+            <span class="frame__led frame__led--solo" data-led="2"></span>
+            <div class="frame__in">
+              <div class="mhead">
+                <span class="index">03</span>
+                <h2 class="mhead__t" v-scramble>Radar comparativo</h2>
+                <span class="mhead__fill"></span>
+                <label v-if="compareOptions.length" class="cmp">
+                  <span class="cmp__k">Comparar com</span>
+                  <select v-model="referenceId" class="cmp__sel" aria-label="Avaliação de referência">
+                    <option v-for="o in compareOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
+                  </select>
+                </label>
+                <span v-else class="mhead__meta">Sem referência</span>
+              </div>
+              <div class="mfoot">
+                <span>Pesos no cálculo:</span>
+                <span v-for="theme in themes" :key="theme"><b>{{ theme }} {{ weightLabel(theme) }}</b></span>
+              </div>
+              <RadarChart
+                :scores="themeScores"
+                :previous="previousScores"
+                :previous-date="previousDate"
+                :questions="questions"
+                :answers="answers"
               />
             </div>
           </div>
-        </div>
 
-        <!-- 04 · plano de ação (o 1º item absorve o antigo card de atenção) -->
-        <div class="frame mod" v-reveal>
-          <span class="frame__led frame__led--solo" data-led="4"></span>
-          <div class="frame__in">
-            <div class="mhead">
-              <span class="index">04</span>
-              <h2 class="mhead__t" v-scramble>Plano de ação</h2>
-              <span class="mhead__fill"></span>
-              <span class="mhead__meta">{{ actionPlan.length }} itens</span>
+          <!-- análise por tema e plano de ação -->
+          <div class="results__row">
+            <!-- notas por tema -->
+            <div class="frame mod" v-reveal>
+              <span class="frame__led frame__led--solo" data-led="3"></span>
+              <div class="frame__in">
+                <div class="mhead">
+                  <span class="index">04</span>
+                  <h2 class="mhead__t" v-scramble>Notas por tema</h2>
+                  <span class="mhead__fill"></span>
+                  <span class="mhead__meta mhead__meta--long">Do mais frágil ao mais forte</span>
+                </div>
+                <div class="rows">
+                  <div v-for="(item, i) in themeAnalysis" :key="item.theme" class="theme-analysis">
+                    <ThemeCard
+                      :theme="item.theme"
+                      :score="item.score"
+                      :is-weakest="item.theme === weakestTheme"
+                      :index="i"
+                    />
+                    <details class="theme-analysis__details" @toggle="refreshReveals">
+                      <summary>Ver respostas de {{ item.theme }}</summary>
+                      <dl v-if="item.responses.length">
+                        <div v-for="response in item.responses" :key="response.question" class="theme-analysis__response">
+                          <dt>{{ response.question }}</dt>
+                          <dd>{{ response.answer }} <span>{{ response.score }} pts</span></dd>
+                        </div>
+                      </dl>
+                      <p v-else>As respostas deste tema não estão disponíveis.</p>
+                      <p><strong>Ação recomendada:</strong> {{ item.title }}.</p>
+                      <p>{{ item.desc }}</p>
+                      <button type="button" class="btn btn--ghost results__btn" @click="askAboutAction(item, $event)">
+                        Perguntar ao Osmair sobre {{ item.theme }}
+                      </button>
+                    </details>
+                  </div>
+                </div>
+              </div>
             </div>
-            <ActionPlanList :items="actionPlan" />
-          </div>
-        </div>
-      </div>
 
-      <!-- 05 · mudanças nas respostas (só existe com referência) -->
-      <div v-if="previousEntry" class="frame mod" v-reveal>
-        <span class="frame__led frame__led--solo" data-led="5"></span>
-        <div class="frame__in">
-          <div class="mhead">
-            <span class="index">05</span>
-            <h2 class="mhead__t" v-scramble>Mudanças nas respostas</h2>
-            <span class="mhead__fill"></span>
-            <span class="mhead__meta mhead__meta--long">vs {{ previousDate }}</span>
+            <!-- plano de ação -->
+            <div class="frame mod" v-reveal>
+              <span class="frame__led frame__led--solo" data-led="4"></span>
+              <div class="frame__in">
+                <div class="mhead">
+                  <span class="index">05</span>
+                  <h2 class="mhead__t" v-scramble>Plano de ação</h2>
+                  <span class="mhead__fill"></span>
+                  <span class="mhead__meta">{{ actionPlan.length }} itens</span>
+                </div>
+                <ActionPlanList :items="actionPlan" />
+              </div>
+            </div>
           </div>
-          <AnswerChanges
-            :questions="questions"
-            :answers="answers"
-            :previous-answers="previousEntry.answers || null"
-          />
-        </div>
-      </div>
 
-      <!-- histórico -->
-      <div class="frame mod" v-reveal>
-        <span class="frame__led frame__led--solo" data-led="6"></span>
-        <div class="frame__in">
-          <div class="mhead">
-            <span class="index">{{ previousEntry ? '06' : '05' }}</span>
-            <h2 class="mhead__t" v-scramble>Histórico</h2>
-            <span class="mhead__fill"></span>
-            <span class="mhead__meta">{{ history.length === 1 ? '1 avaliação' : `${history.length} avaliações` }}</span>
+          <!-- mudanças nas respostas com uma avaliação de referência -->
+          <div v-if="previousEntry" class="frame mod" v-reveal>
+            <span class="frame__led frame__led--solo" data-led="5"></span>
+            <div class="frame__in">
+              <div class="mhead">
+                <span class="index">06</span>
+                <h2 class="mhead__t" v-scramble>Mudanças nas respostas</h2>
+                <span class="mhead__fill"></span>
+                <span class="mhead__meta mhead__meta--long">vs {{ previousDate }}</span>
+              </div>
+              <AnswerChanges
+                :questions="questions"
+                :answers="answers"
+                :previous-answers="previousEntry.answers || null"
+              />
+            </div>
           </div>
-          <HistoryPanel
-            :entries="history"
-            :current-id="currentId"
-            :reference-id="previousEntry ? previousEntry.id : ''"
-            @select-reference="referenceId = $event"
-          />
+
+          <!-- histórico -->
+          <div class="frame mod" v-reveal>
+            <span class="frame__led frame__led--solo" data-led="6"></span>
+            <div class="frame__in">
+              <div class="mhead">
+                <span class="index">{{ previousEntry ? '07' : '06' }}</span>
+                <h2 class="mhead__t" v-scramble>Histórico</h2>
+                <span class="mhead__fill"></span>
+                <span class="mhead__meta">{{ history.length === 1 ? '1 avaliação' : `${history.length} avaliações` }}</span>
+              </div>
+              <p v-if="history.length < 2" class="mbody results__empty">
+                {{ history.length ? 'Faça outra avaliação para comparar a evolução da nota.' : 'Ainda não há avaliações salvas para comparar.' }}
+              </p>
+              <HistoryPanel
+                v-else
+                :entries="history"
+                :current-id="currentId"
+                :reference-id="previousEntry ? previousEntry.id : ''"
+                @select-reference="referenceId = $event"
+              />
+            </div>
+          </div>
+
         </div>
-      </div>
+      </details>
 
       <!-- arquivos: relatório PDF + backup JSON -->
       <div class="frame mod" v-reveal>
         <span class="frame__led frame__led--solo" data-led="1"></span>
         <div class="frame__in">
           <div class="mhead">
-            <span class="index">{{ previousEntry ? '07' : '06' }}</span>
+            <span class="index">{{ previousEntry ? '08' : '07' }}</span>
             <h2 class="mhead__t" v-scramble>Arquivos</h2>
             <span class="mhead__fill"></span>
             <span class="mhead__meta mhead__meta--long">Relatório e backup</span>
@@ -213,6 +256,7 @@
 </template>
 
 <script>
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import GaugeChart from './GaugeChart.vue'
 import ThemeCard from './ThemeCard.vue'
 import ActionPlanList from './ActionPlanList.vue'
@@ -221,7 +265,7 @@ import AnswerChanges from './AnswerChanges.vue'
 import HistoryPanel from './HistoryPanel.vue'
 import DataActions from './DataActions.vue'
 import { sortChrono } from '../utils/storage.js'
-import { THEME_WEIGHTS, getWeakestTheme, buildActionPlan } from '../utils/scoring.js'
+import { THEME_WEIGHTS, getWeakestTheme, buildActionPlan, answerScore } from '../utils/scoring.js'
 
 export default {
   name: 'ResultsView',
@@ -265,7 +309,7 @@ export default {
       default: true
     }
   },
-  emits: ['restart', 'home', 'history-updated'],
+  emits: ['restart', 'home', 'history-updated', 'ask-assistant'],
   data() {
     return {
       referenceId: '',
@@ -287,15 +331,29 @@ export default {
       const p = n => String(n).padStart(2, '0')
       return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`
     },
-    // mesma ordem do plano de ação logo abaixo: a lista de cima explica a de baixo
-    rankedThemes() {
-      return this.actionPlan.map(item => item.theme)
-    },
     weakestTheme() {
       return getWeakestTheme(this.themeScores)
     },
     actionPlan() {
       return buildActionPlan(this.themeScores)
+    },
+    themeAnalysis() {
+      const responses = this.questions.flatMap((question, index) => {
+        const option = this.answers[index]
+        const score = answerScore(question, option)
+        if (score === null) return []
+        return [{ theme: question.theme, question: question.text, answer: question.options[option], score }]
+      })
+      return this.actionPlan.map(item => {
+        const themeResponses = responses.filter(response => response.theme === item.theme)
+        const evidence = themeResponses
+          .filter(response => response.score < 100)
+          .sort((a, b) => a.score - b.score)[0]
+        return { ...item, responses: themeResponses, evidence }
+      })
+    },
+    priority() {
+      return this.themeAnalysis[0]
     },
     sortedHistory() {
       return sortChrono(this.history)
@@ -328,6 +386,22 @@ export default {
     }
   },
   methods: {
+    refreshReveals() {
+      ScrollTrigger.refresh(true)
+    },
+    askAboutAction({ theme, score, title, desc, evidence }, event) {
+      this.$emit('ask-assistant', {
+        question: `Como posso começar a ação “${title}” nesta semana?`,
+        context: {
+          tema: theme,
+          nota: score,
+          acao: `${title}. ${desc}`,
+          pergunta: evidence?.question,
+          resposta: evidence?.answer
+        },
+        trigger: event.currentTarget
+      })
+    },
     // referência padrão: a avaliação imediatamente anterior à atual
     defaultReferenceId() {
       const list = sortChrono(this.history)
@@ -385,6 +459,125 @@ export default {
    continuam empilhados, um por vez, como sempre. */
 .results__row {
   display: contents;
+}
+
+.results__priority-body {
+  display: grid;
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.results__priority-body h3,
+.results__priority-body p,
+.results__evidence p {
+  margin: 0;
+}
+
+.results__priority-body h3 {
+  margin-bottom: 6px;
+  font-size: clamp(15px, 2vw, 20px);
+}
+
+.results__priority-body p,
+.theme-analysis__details p,
+.results__empty {
+  color: var(--ink-mid);
+}
+
+.results__priority-body .results__priority-theme {
+  margin-bottom: 6px;
+  color: var(--ink-lo);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.results__priority-body button {
+  justify-self: start;
+}
+
+.results__evidence {
+  margin-top: 15px;
+  padding: 9px 0 9px 13px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.results__evidence strong,
+.theme-analysis__response span {
+  color: var(--ink-lo);
+  font-size: 11px;
+}
+
+.results__analysis {
+  margin-block: 14px;
+}
+
+.results__analysis-toggle,
+.theme-analysis__details summary {
+  cursor: pointer;
+}
+
+.results__analysis-toggle {
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.results__analysis-toggle:hover {
+  background: var(--panel-hover);
+}
+
+.results__analysis-toggle small {
+  display: inline-block;
+  margin-inline-start: 9px;
+  color: var(--ink-lo);
+}
+
+.results__analysis-content {
+  margin-top: 12px;
+}
+
+.theme-analysis__details {
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-analysis__details summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--ink-mid);
+}
+
+.theme-analysis__details dl,
+.theme-analysis__details dd {
+  margin: 0;
+}
+
+.theme-analysis__response {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.theme-analysis__response dd {
+  color: var(--ink-mid);
+}
+
+.theme-analysis__response span {
+  margin-inline-start: 5px;
+  white-space: nowrap;
+}
+
+@media (min-width: 880px) {
+  .results__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .results__priority-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 .results__warn {

@@ -42,8 +42,10 @@ export async function sendAssessment(companyName, responsavel, answers) {
   return request(`/avaliacao/Finalizar?id=${started.avaliacaoId}`, { method: 'POST' })
 }
 
-export function askAssistant(question, scores, companyName) {
+export function askAssistant(question, scores, companyName, context) {
   return request('/assistente', {
-    method: 'POST', body: JSON.stringify({ pergunta: question, notas: scores, empresa: companyName })
+    method: 'POST', body: JSON.stringify(context
+      ? { pergunta: question, contexto: context }
+      : { pergunta: question, notas: scores, empresa: companyName })
   })
 }
