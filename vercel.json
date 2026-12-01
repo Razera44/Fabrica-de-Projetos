@@ -4,5 +4,6 @@
     "api/**": {
       "maxDuration": 60
     }
-  }
+  },
+  "buildCommand": "npm test && npm run build"
 }
