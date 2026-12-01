@@ -23,7 +23,10 @@ const messages: Record<number, string> = {
 }
 
 interface GeminiResponse {
-  candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]
+  candidates?: {
+    finishReason?: string
+    content?: { parts?: { text?: string; thought?: boolean }[] }
+  }[]
 }
 
 assistant.post('/assistente', async (req, res) => {
@@ -42,8 +45,11 @@ assistant.post('/assistente', async (req, res) => {
   const company = typeof req.body.empresa === 'string' ? req.body.empresa : ''
   const notes: unknown = req.body.notas ?? {}
   const instruction = 'Você é um assistente de segurança digital para pequenas empresas. ' +
-    'Responda em português brasileiro, em até 120 palavras. Seja direto e prático. ' +
-    'Use as notas fornecidas como contexto, sem inventar dados. Para decisões críticas, recomende um profissional.'
+    'Responda à pergunta em português brasileiro, em texto simples, sem Markdown, com até 120 palavras e frases completas. ' +
+    'As notas de 0 a 100 são de uma autoavaliação. Trate-as como indícios e use apenas os dados fornecidos. ' +
+    'Uma nota alta em LGPD não comprova conformidade legal. ' +
+    'Quando a pergunta for sobre o que melhorar, indique o tema com a nota mais baixa e sugira até três ações concretas, em ordem de prioridade. ' +
+    'Se faltarem dados para orientar a empresa, faça uma pergunta curta. Para decisões críticas, recomende um profissional.'
   const controller = AbortSignal.timeout(60_000)
   let response: Response
   try {
@@ -55,7 +61,10 @@ assistant.post('/assistente', async (req, res) => {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instruction }] },
           contents: [{ role: 'user', parts: [{ text: `Empresa: ${company}. Notas: ${JSON.stringify(notes)}. Pergunta: ${question}` }] }],
-          generationConfig: { maxOutputTokens: 384 }
+          generationConfig: {
+            maxOutputTokens: 2048,
+            ...(model === 'gemini-3-flash-preview' && { thinkingConfig: { thinkingLevel: 'LOW' } })
+          }
         }),
         signal: controller
       }
@@ -70,9 +79,12 @@ assistant.post('/assistente', async (req, res) => {
   }
 
   let answer: string | undefined
+  let finishReason: string | undefined
   try {
     const data = await response.json() as GeminiResponse
-    answer = data.candidates?.[0]?.content?.parts
+    const candidate = data.candidates?.[0]
+    finishReason = candidate?.finishReason
+    answer = candidate?.content?.parts
       ?.filter(part => !part.thought && typeof part.text === 'string')
       .map(part => part.text?.trim())
       .filter(Boolean)
@@ -80,6 +92,9 @@ assistant.post('/assistente', async (req, res) => {
   } catch {
     if (controller.aborted) throw new ApiError(504, 'O Gemini demorou demais para responder.')
     throw new ApiError(502, 'O provedor de IA retornou uma resposta inválida.')
+  }
+  if (finishReason === 'MAX_TOKENS') {
+    throw new ApiError(502, 'O Gemini atingiu o limite antes de concluir. Tente perguntar sobre um tema de cada vez.')
   }
   if (!answer) throw new ApiError(502, 'O Gemini não retornou uma resposta. Tente reformular a pergunta.')
   res.json({ resposta: answer })
