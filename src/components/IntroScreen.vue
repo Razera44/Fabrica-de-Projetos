@@ -25,7 +25,7 @@
               <div class="eyebrow rise" style="--i: 1">Autoavaliação · 20 itens</div>
 
               <h1 class="display intro__title rise" style="--i: 2">
-                Descubra <em>o que proteger primeiro</em> na sua empresa.
+                Descubra o que proteger primeiro na sua empresa.
               </h1>
 
               <p class="intro__desc rise" style="--i: 3">
@@ -252,21 +252,13 @@ export default {
 }
 
 .intro__title {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: clamp(24px, 3.15vw, 40px);
-  font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: clamp(30px, 4.5vw, 60px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
   text-wrap: balance;
   margin: 14px 0 14px;
-}
-
-.intro__title em {
-  font-style: normal;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.18em;
 }
 
 .intro__desc {
