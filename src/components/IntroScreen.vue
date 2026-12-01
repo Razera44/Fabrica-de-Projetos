@@ -280,6 +280,14 @@ export default {
 }
 
 @media (min-width: 640px) {
+  .ibody__main {
+    container-type: inline-size;
+  }
+
+  .intro__title {
+    font-size: clamp(38px, 11cqi, 84px);
+  }
+
   .intro__title span {
     display: block;
   }
