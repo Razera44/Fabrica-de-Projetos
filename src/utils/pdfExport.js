@@ -1,7 +1,7 @@
 // Geração do PDF do relatório de diagnóstico.
 //
-// Reproduz o tema visual do app (src/style.css): fundo escuro, fonte
-// monoespaçada, texto claro, painéis com borda fina e faixas de risco
+// Usa a linguagem visual do app (src/style.css): fundo claro, fonte
+// monoespaçada, texto escuro, painéis com borda fina e faixas de risco
 // coloridas. Tudo desenhado direto com jsPDF (texto e formas — sem
 // html2canvas), então o PDF não é uma "foto" da tela, mas segue a mesma
 // linguagem visual.
@@ -57,8 +57,8 @@ function newPage(doc) {
   return 60
 }
 
-function pageBreakIfNeeded(doc, y, limit = 764) {
-  return y > limit ? newPage(doc) : y
+function fitBlock(doc, y, height) {
+  return y + height > doc.internal.pageSize.getHeight() - 50 ? newPage(doc) : y
 }
 
 // Cabeçalho de seção no estilo do .section-head da tela: "[01] TÍTULO ----"
@@ -211,7 +211,7 @@ export function exportResultsPdf({
   const pageWidth = doc.internal.pageSize.getWidth()
   const marginX = 48
   const contentWidth = pageWidth - marginX * 2
-  let y = 64
+  let y = 48
 
   // Cabeçalho
   doc.setFont(FONT, 'bold')
@@ -223,7 +223,7 @@ export function exportResultsPdf({
   doc.setFontSize(9)
   doc.setTextColor(...INK_LO)
   doc.text('RELATÓRIO DE DIAGNÓSTICO DE SEGURANÇA DIGITAL', marginX, y + 14, { charSpace: 0.5 })
-  y += 42
+  y += 33
 
   doc.setFont(FONT, 'bold')
   doc.setFontSize(13)
@@ -237,21 +237,21 @@ export function exportResultsPdf({
   doc.setFontSize(8.5)
   doc.setTextColor(...INK_LO)
   doc.text(`EMITIDO EM ${issuedAt.toUpperCase()}`, marginX, y + 13, { charSpace: 0.4 })
-  y += 30
+  y += 26
 
   if (responsavel) {
-    const line = doc.splitTextToSize(`RESPONSÁVEL: ${responsavel}`, contentWidth)[0]
-    doc.text(line, marginX, y - 4, { charSpace: 0.4 })
-    y += 14
+    const lines = doc.splitTextToSize(`RESPONSÁVEL: ${responsavel}`, contentWidth - 20)
+    doc.text(lines, marginX, y - 4, { charSpace: 0.2 })
+    y += lines.length * 11
   }
 
   doc.setDrawColor(...LINE)
   doc.line(marginX, y, pageWidth - marginX, y)
-  y += 26
+  y += 18
 
   // Índice geral — painel com moldura, igual ao card da ResultsView
   const tier = getTier(overall)
-  const panelH = 90
+  const panelH = 70
   doc.setDrawColor(...LINE)
   doc.setFillColor(...PANEL)
   doc.rect(marginX, y, contentWidth, panelH, 'FD')
@@ -260,10 +260,10 @@ export function exportResultsPdf({
   doc.setFont(FONT, 'bold')
   doc.setFontSize(8.5)
   doc.setTextColor(...INK_LO)
-  doc.text('ÍNDICE GERAL', marginX + padIn, y + 26, { charSpace: 0.6 })
+  doc.text('ÍNDICE GERAL', marginX + padIn, y + 19, { charSpace: 0.6 })
 
   doc.setTextColor(...(TONE_COLOR[tier.tone]))
-  doc.text(tier.label.toUpperCase(), pageWidth - marginX - padIn, y + 26, {
+  doc.text(tier.label.toUpperCase(), pageWidth - marginX - padIn, y + 19, {
     align: 'right',
     charSpace: 0.6
   })
@@ -271,47 +271,48 @@ export function exportResultsPdf({
   doc.setFont(FONT, 'bold')
   doc.setFontSize(34)
   doc.setTextColor(...INK)
-  doc.text(String(overall), marginX + padIn, y + 68)
+  doc.text(String(overall), marginX + padIn, y + 54)
   const overallWidth = doc.getTextWidth(String(overall))
   doc.setFont(FONT, 'normal')
   doc.setFontSize(10)
   doc.setTextColor(...INK_LO)
-  doc.text('/100', marginX + padIn + overallWidth + 6, y + 68)
+  doc.text('/100', marginX + padIn + overallWidth + 6, y + 54)
 
   if (previousOverall !== null && previousOverall !== undefined) {
     const d = overall - previousOverall
     doc.setFont(FONT, 'bold')
     doc.setFontSize(11)
     doc.setTextColor(...(d > 0 ? SAFE : d < 0 ? CRIT : INK_LO))
-    doc.text(signed(d), pageWidth - marginX - padIn, y + 62, { align: 'right' })
+    doc.text(signed(d), pageWidth - marginX - padIn, y + 43, { align: 'right' })
     doc.setFont(FONT, 'normal')
     doc.setFontSize(7.5)
     doc.setTextColor(...INK_LO)
-    doc.text(`VS ${previousDate || 'ANTERIOR'} (${previousOverall}/100)`, pageWidth - marginX - padIn, y + 74, {
+    doc.text(`VS ${previousDate || 'ANTERIOR'} (${previousOverall}/100)`, pageWidth - marginX - padIn, y + 56, {
       align: 'right',
       charSpace: 0.4
     })
   }
 
-  y += panelH + 34
+  y += panelH + 25
 
   // Radar comparativo
-  sectionHead(doc, '01', 'Radar comparativo', marginX, y, contentWidth)
-  y += 20
-  const radarR = 82
+  sectionHead(doc, '01', 'Radar e notas por tema', marginX, y, contentWidth)
+  y += 18
+  const radarR = 56
   const radarCx = marginX + 130
-  const radarCy = y + radarR + 22
+  const radarCy = y + radarR + 18
   drawRadar(doc, radarCx, radarCy, radarR, themeScores, previousScores)
 
   // tabela ao lado: tema | atual | referência | Δ
-  const tx = marginX + 290
+  const tx = marginX + 260
   const tw = pageWidth - marginX - tx
-  let ty = y + 34
+  let ty = y + 20
   doc.setFont(FONT, 'bold')
   doc.setFontSize(7.5)
   doc.setTextColor(...INK_LO)
   doc.text('TEMA', tx, ty, { charSpace: 0.5 })
-  doc.text('ATUAL', tx + tw * 0.55, ty, { align: 'right', charSpace: 0.5 })
+  const currentX = tx + tw * (previousScores ? 0.55 : 1)
+  doc.text('ATUAL', currentX, ty, { align: 'right', charSpace: 0.5 })
   if (previousScores) {
     doc.text('REF.', tx + tw * 0.78, ty, { align: 'right', charSpace: 0.5 })
     doc.text('DIF.', tx + tw, ty, { align: 'right', charSpace: 0.5 })
@@ -319,7 +320,7 @@ export function exportResultsPdf({
   ty += 8
   doc.setDrawColor(...LINE)
   doc.line(tx, ty, tx + tw, ty)
-  ty += 16
+  ty += 13
   Object.keys(THEME_WEIGHTS).forEach(theme => {
     const cur = themeScores[theme]
     doc.setFont(FONT, 'normal')
@@ -327,8 +328,8 @@ export function exportResultsPdf({
     doc.setTextColor(...INK_MID)
     doc.text(theme.toUpperCase(), tx, ty, { charSpace: 0.4 })
     doc.setFont(FONT, 'bold')
-    doc.setTextColor(...INK)
-    doc.text(String(cur), tx + tw * 0.55, ty, { align: 'right' })
+    doc.setTextColor(...TONE_COLOR[getTier(cur).tone])
+    doc.text(`${cur}/100`, currentX, ty, { align: 'right' })
     if (previousScores) {
       const prev = previousScores[theme] ?? 0
       const d = cur - prev
@@ -339,10 +340,10 @@ export function exportResultsPdf({
       doc.setTextColor(...(d > 0 ? SAFE : d < 0 ? CRIT : INK_LO))
       doc.text(signed(d), tx + tw, ty, { align: 'right' })
     }
-    ty += 8
+    ty += 5
     doc.setDrawColor(...LINE_SOFT)
     doc.line(tx, ty, tx + tw, ty)
-    ty += 16
+    ty += 13
   })
 
   // legenda
@@ -367,59 +368,32 @@ export function exportResultsPdf({
     doc.text('SEM AVALIAÇÃO ANTERIOR', tx + 70, ty, { charSpace: 0.4 })
   }
 
-  y = radarCy + radarR + 40
+  y = Math.max(radarCy + radarR + 22, ty) + 18
 
-  // Notas por tema
-  sectionHead(doc, '02', 'Notas por tema', marginX, y, contentWidth)
-  y += 26
-
-  const barX = marginX + 150
-  const barW = pageWidth - marginX - barX - 46
-
-  Object.keys(THEME_WEIGHTS).forEach(theme => {
-    const score = themeScores[theme]
-    const themeTone = getTier(score).tone
-
+  // Plano de ação: mede o item inteiro antes de fazer a quebra.
+  const textX = marginX + 30
+  const textWidth = contentWidth - 30
+  const actionRows = actionPlan.map(item => {
+    doc.setFont(FONT, 'bold')
+    doc.setFontSize(11)
+    const titleLines = doc.splitTextToSize(item.title, textWidth)
     doc.setFont(FONT, 'normal')
-    doc.setFontSize(9.5)
-    doc.setTextColor(...INK_MID)
-    doc.text(theme.toUpperCase(), marginX, y, { charSpace: 0.5 })
-
-    doc.setDrawColor(...LINE_SOFT)
-    doc.setFillColor(...LINE_SOFT)
-    doc.rect(barX, y - 6.5, barW, 6, 'F')
-    doc.setFillColor(...(TONE_COLOR[themeTone]))
-    doc.rect(barX, y - 6.5, (barW * score) / 100, 6, 'F')
-
-    doc.setTextColor(...INK_LO)
-    doc.text(`${score}/100`, pageWidth - marginX, y, { align: 'right' })
-
-    y += 24
+    doc.setFontSize(9)
+    const descLines = doc.splitTextToSize(item.desc, textWidth)
+    return { item, titleLines, descLines, height: 26 + titleLines.length * 13 + descLines.length * 11 }
   })
 
-  y += 10
+  y = fitBlock(doc, y, 25 + (actionRows[0]?.height ?? 0))
+  sectionHead(doc, '02', 'Plano de ação priorizado', marginX, y, contentWidth)
+  y += 25
 
-  // Plano de ação
-  sectionHead(doc, '03', 'Plano de ação priorizado', marginX, y, contentWidth)
-  y += 10
-  doc.setFont(FONT, 'normal')
-  doc.setFontSize(8.5)
-  doc.setTextColor(...INK_LO)
-  doc.text('DO TEMA COM MENOR NOTA PARA O MAIS FORTE.', marginX, y + 12, { charSpace: 0.4 })
-  y += 32
-
-  const textX = marginX + 32
-  const textWidth = contentWidth - 32
-
-  actionPlan.forEach((item, i) => {
-    y = pageBreakIfNeeded(doc, y)
-
-    // índice numerado em caixa, igual ao .index da tela
+  actionRows.forEach(({ item, titleLines, descLines, height }, i) => {
+    y = fitBlock(doc, y, height)
     const num = String(i + 1).padStart(2, '0')
     doc.setDrawColor(...LINE)
-    doc.rect(marginX, y - 10, 20, 13)
+    doc.rect(marginX, y - 9, 19, 12)
     doc.setFont(FONT, 'bold')
-    doc.setFontSize(9)
+    doc.setFontSize(8)
     doc.setTextColor(...INK)
     doc.text(num, marginX + 4, y)
 
@@ -428,34 +402,25 @@ export function exportResultsPdf({
     const themeWidth = doc.getTextWidth(themeLabel) + themeLabel.length * 0.5
 
     doc.setFont(FONT, 'normal')
-    doc.setFontSize(8)
-    doc.setTextColor(...(TONE_COLOR[item.tone]))
-    doc.text(`  \u2022  ${TONE_LABEL[item.tone].toUpperCase()}`, textX + themeWidth, y)
-    y += 18
+    doc.setTextColor(...TONE_COLOR[item.tone])
+    doc.text(`  •  ${TONE_LABEL[item.tone].toUpperCase()}`, textX + themeWidth, y)
 
-    y = pageBreakIfNeeded(doc, y)
     doc.setFont(FONT, 'bold')
     doc.setFontSize(11)
     doc.setTextColor(...INK)
-    doc.text(item.title, textX, y)
-    y += 16
+    doc.text(titleLines, textX, y + 14, { lineHeightFactor: 13 / 11 })
 
-    y = pageBreakIfNeeded(doc, y)
     doc.setFont(FONT, 'normal')
     doc.setFontSize(9)
     doc.setTextColor(...INK_LO)
-    const descLines = doc.splitTextToSize(item.desc, textWidth)
-    doc.text(descLines, textX, y)
-    y += descLines.length * 13 + 12
+    doc.text(descLines, textX, y + 16 + titleLines.length * 13, { lineHeightFactor: 11 / 9 })
 
-    // linha divisória entre itens, como o .plan__item da tela
     doc.setDrawColor(...LINE_SOFT)
-    doc.line(marginX, y, pageWidth - marginX, y)
-    y += 20
+    doc.line(marginX, y + height - 13, pageWidth - marginX, y + height - 13)
+    y += height
   })
 
-  // Histórico: sempre começa numa página nova, para o gráfico não ser cortado
-  drawHistorySection(doc, { history, currentId, referenceId, previousDate, marginX, contentWidth, pageWidth })
+  drawHistorySection(doc, y, { history, currentId, referenceId, marginX, contentWidth })
 
   // rodapé com numeração em todas as páginas
   const total = doc.internal.getNumberOfPages()
@@ -473,73 +438,71 @@ export function exportResultsPdf({
   doc.save(exportFileName(companyName) + '.pdf')
 }
 
-function drawHistorySection(doc, { history, currentId, referenceId, previousDate, marginX, contentWidth, pageWidth }) {
+function drawHistorySection(doc, y, { history, currentId, referenceId, marginX, contentWidth }) {
   const { points, invalidDates } = prepareHistory(history)
   const stats = historyStats(points, currentId)
-  let y = newPage(doc)
-
-  sectionHead(doc, '04', 'Histórico de avaliações', marginX, y, contentWidth)
-  y += 26
-
-  // identificação da avaliação atual e da referência
-  doc.setFont(FONT, 'normal')
-  doc.setFontSize(8.5)
-  doc.setTextColor(...INK_MID)
-  const cur = stats.current
-  const ref = points.find(p => p.id === referenceId)
-  doc.text(`AVALIAÇÃO ATUAL: ${cur ? `#${cur.n} · ${formatDate(cur.date, true)} · ${cur.overall}/100` : '—'}`, marginX, y, { charSpace: 0.3 })
-  y += 14
-  doc.setTextColor(...REF)
-  doc.text(`REFERÊNCIA: ${ref ? `#${ref.n} · ${formatDate(ref.date, true)} · ${ref.overall}/100` : 'sem referência'}`, marginX, y, { charSpace: 0.3 })
+  const hasComparison = points.length >= 2
+  const relativeHeight = stats.deltaPct === null ? 0 : 18
+  const tableStartHeight = points.length ? 40 : 0
+  const warningHeight = invalidDates ? 16 : 0
+  const chartHeight = 136
+  const sectionHeight = hasComparison ? 186 + chartHeight + relativeHeight : 38
+  y = fitBlock(doc, y, sectionHeight + tableStartHeight + warningHeight)
+  sectionHead(doc, '03', 'Histórico de avaliações', marginX, y, contentWidth)
   y += 22
 
-  // indicadores
-  const cells = [
-    ['ATUAL', cur ? `${cur.overall}/100` : '—'],
-    ['ANTERIOR', stats.previous ? `${stats.previous.overall}/100` : '—'],
-    ['VARIAÇÃO', stats.deltaPts === null ? '—' : `${signed(stats.deltaPts)} pts`],
-    ['AVALIAÇÕES', String(stats.count)]
-  ]
-  const cw = contentWidth / 4
-  doc.setDrawColor(...LINE)
-  doc.rect(marginX, y, contentWidth, 46)
-  cells.forEach(([k, v], i) => {
-    const cx = marginX + cw * i
-    if (i) doc.line(cx, y, cx, y + 46)
+  if (hasComparison) {
+    // identificação da avaliação atual e da referência
     doc.setFont(FONT, 'normal')
-    doc.setFontSize(7)
-    doc.setTextColor(...INK_LO)
-    doc.text(k, cx + 10, y + 15, { charSpace: 0.5 })
-    doc.setFont(FONT, 'bold')
-    doc.setFontSize(14)
-    const col = i === 2 && stats.deltaPts !== null ? (stats.deltaPts > 0 ? SAFE : stats.deltaPts < 0 ? CRIT : INK_LO) : INK
-    doc.setTextColor(...col)
-    doc.text(v, cx + 10, y + 36)
-  })
-  y += 64
+    doc.setFontSize(8.5)
+    doc.setTextColor(...INK_MID)
+    const cur = stats.current
+    const ref = points.find(p => p.id === referenceId)
+    doc.text(`AVALIAÇÃO ATUAL: ${cur ? `#${cur.n} · ${formatDate(cur.date, true)} · ${cur.overall}/100` : '—'}`, marginX, y, { charSpace: 0.3 })
+    y += 14
+    doc.setTextColor(...REF)
+    doc.text(`REFERÊNCIA: ${ref ? `#${ref.n} · ${formatDate(ref.date, true)} · ${ref.overall}/100` : 'sem referência'}`, marginX, y, { charSpace: 0.3 })
+    y += 22
 
-  if (stats.deltaPct !== null) {
-    doc.setFont(FONT, 'normal')
-    doc.setFontSize(7.5)
-    doc.setTextColor(...INK_LO)
-    doc.text(`Variação relativa: ${signed(stats.deltaPct)}% (pontos e porcentagem são métricas diferentes).`, marginX, y)
-    y += 18
-  }
+    // indicadores
+    const cells = [
+      ['ATUAL', cur ? `${cur.overall}/100` : '—'],
+      ['ANTERIOR', stats.previous ? `${stats.previous.overall}/100` : '—'],
+      ['VARIAÇÃO', stats.deltaPts === null ? '—' : `${signed(stats.deltaPts)} pts`],
+      ['AVALIAÇÕES', String(stats.count)]
+    ]
+    const cw = contentWidth / 4
+    doc.setDrawColor(...LINE)
+    doc.rect(marginX, y, contentWidth, 46)
+    cells.forEach(([k, v], i) => {
+      const cx = marginX + cw * i
+      if (i) doc.line(cx, y, cx, y + 46)
+      doc.setFont(FONT, 'normal')
+      doc.setFontSize(7)
+      doc.setTextColor(...INK_LO)
+      doc.text(k, cx + 10, y + 15, { charSpace: 0.5 })
+      doc.setFont(FONT, 'bold')
+      doc.setFontSize(14)
+      const col = i === 2 && stats.deltaPts !== null ? (stats.deltaPts > 0 ? SAFE : stats.deltaPts < 0 ? CRIT : INK_LO) : INK
+      doc.setTextColor(...col)
+      doc.text(v, cx + 10, y + 36)
+    })
+    y += 64
 
-  if (points.length < 2) {
-    doc.setFont(FONT, 'normal')
-    doc.setFontSize(9)
-    doc.setTextColor(...INK_LO)
-    doc.text(points.length ? 'Apenas uma avaliação registrada: ainda não há evolução para mostrar.' : 'Nenhuma avaliação registrada.', marginX, y + 10)
-    y += 30
-  } else {
+    if (stats.deltaPct !== null) {
+      doc.setFont(FONT, 'normal')
+      doc.setFontSize(7.5)
+      doc.setTextColor(...INK_LO)
+      doc.text(`Variação relativa: ${signed(stats.deltaPct)}% (pontos e porcentagem são métricas diferentes).`, marginX, y)
+      y += 18
+    }
+
     // gráfico de linha: Y 0–100, X = avaliações em ordem cronológica
     const cx0 = marginX + 28
     const cw2 = contentWidth - 40
-    const ch = 170
     const top = y + 8
     const X = i => cx0 + 12 + (i / (points.length - 1)) * (cw2 - 24)
-    const Y = v => top + (1 - v / 100) * ch
+    const Y = v => top + (1 - v / 100) * chartHeight
 
     doc.setFont(FONT, 'normal')
     doc.setFontSize(7)
@@ -582,10 +545,10 @@ function drawHistorySection(doc, { history, currentId, referenceId, previousDate
         doc.setFont(FONT, 'normal')
         doc.setFontSize(6.5)
         doc.setTextColor(...INK_LO)
-        doc.text(formatDate(p.date), X(i), top + ch + 14, { align: 'center' })
+        doc.text(formatDate(p.date), X(i), top + chartHeight + 14, { align: 'center' })
       }
     })
-    y = top + ch + 34
+    y = top + chartHeight + 34
 
     // legenda do gráfico
     doc.setFont(FONT, 'normal')
@@ -598,6 +561,13 @@ function drawHistorySection(doc, { history, currentId, referenceId, previousDate
     doc.circle(marginX + 64, y - 2.5, 4, 'S')
     doc.text('REFERÊNCIA', marginX + 72, y, { charSpace: 0.4 })
     y += 22
+  }
+ else {
+    doc.setFont(FONT, 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(...INK_LO)
+    doc.text(points.length ? 'Uma avaliação registrada. Ainda não há evolução para comparar.' : 'Nenhuma avaliação registrada.', marginX, y)
+    y += 16
   }
 
   if (invalidDates) {
@@ -627,9 +597,14 @@ function drawHistorySection(doc, { history, currentId, referenceId, previousDate
       doc.line(marginX, y, marginX + contentWidth, y)
       y += 14
     }
+    y = fitBlock(doc, y, 40)
     head()
     points.slice().reverse().forEach(p => {
-      if (y > 790) { y = newPage(doc); head() }
+      const nextY = fitBlock(doc, y, 7)
+      if (nextY !== y) {
+        y = nextY
+        head()
+      }
       doc.setFont(FONT, 'normal')
       doc.setFontSize(8)
       doc.setTextColor(...INK_MID)
