@@ -42,27 +42,105 @@
 </head>
 <body>
   <div id="startup" class="startup" hidden>
-    <div class="startup__veil" aria-hidden="true"></div>
-    <div class="startup__panel">
-      <svg class="startup__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 0 H100 V100 H50 M50 100 H0 V0 H50"/></svg>
-      <div class="startup__brand">
-        <img src="%BASE_URL%favicon-anjo.png" width="42" height="42" alt="">
-        <strong aria-label="Sentinela Security"><span aria-hidden="true">Sentinela</span> <span aria-hidden="true">Security</span></strong>
+    <div class="startup__veil" aria-hidden="true">
+      <div class="startup__field">
+        <svg class="startup__map" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <path id="startup-contour" d="M-200 216 C-4 384 110 388 246 290 S354 112 516 133 S711 151 813 -92"/>
+            <g id="startup-relief">
+              <use href="#startup-contour"/><use href="#startup-contour" y="8"/><use href="#startup-contour" y="16"/>
+              <use href="#startup-contour" y="24"/><use href="#startup-contour" y="32"/><use href="#startup-contour" y="40"/>
+              <use href="#startup-contour" y="48"/><use href="#startup-contour" y="56"/><use href="#startup-contour" y="64"/>
+              <use href="#startup-contour" y="72"/><use href="#startup-contour" y="80"/><use href="#startup-contour" y="88"/>
+            </g>
+            <path id="startup-cross" d="M-5 0H5M0 -5V5"/>
+          </defs>
+          <g class="startup__terrain">
+            <use href="#startup-relief" transform="translate(-36 -105) rotate(-9 250 160)"/>
+            <use href="#startup-relief" transform="translate(1520 1025) rotate(171)"/>
+          </g>
+          <g class="startup__circuits">
+            <path d="M0 548H172L222 498H396 M1020 326H1196L1244 278H1440"/>
+            <path d="M126 900V688L174 640H320 M1110 0V118L1158 166H1314"/>
+          </g>
+          <g class="startup__nodes">
+            <use href="#startup-cross" x="172" y="548"/><use href="#startup-cross" x="396" y="498"/>
+            <use href="#startup-cross" x="1196" y="326"/><use href="#startup-cross" x="1314" y="166"/>
+            <use href="#startup-cross" x="320" y="640"/><use href="#startup-cross" x="1020" y="326"/>
+          </g>
+        </svg>
+        <i class="startup__packet"></i><i class="startup__packet startup__packet--far"></i>
+        <i class="startup__beacon"></i>
       </div>
-      <div class="startup__track" aria-hidden="true">
-        <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
-        <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
-        <span class="startup__sheen"></span>
-      </div>
-      <p class="startup__status">
-        <span class="startup__signal"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path pathLength="1" d="M1.5 6.5 4.3 9 10.5 2.6"/></svg><span id="startup-status" role="status">Carregando</span></span>
-        <span id="startup-value" class="startup__value" aria-hidden="true">00%</span>
-      </p>
-      <button id="startup-enter" class="startup__enter" type="button" aria-keyshortcuts="Enter" disabled>
-        <span>Entrar</span> <kbd aria-hidden="true">Enter ↵</kbd>
-      </button>
-      <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
+      <div class="startup__scan"></div>
     </div>
+    <section class="startup__panel" aria-labelledby="startup-title">
+      <svg class="startup__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M0 50V0H100V100H0Z"/>
+      </svg>
+      <header class="startup__head">
+        <div class="startup__console">
+          <img src="%BASE_URL%favicon-anjo.png" width="30" height="30" alt="">
+          <span>Console de inicialização</span>
+        </div>
+        <span class="startup__signal">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path pathLength="1" d="M1.5 6.5 4.3 9 10.5 2.6"/></svg>
+          <span id="startup-status" role="status">Carregando</span>
+        </span>
+      </header>
+      <div class="startup__identity">
+        <div class="startup__brand">
+          <h1 id="startup-title"><span>Sentinela</span> <span>Security</span></h1>
+          <p>Diagnóstico de segurança digital</p>
+        </div>
+        <svg class="startup__shield" viewBox="0 0 220 188" fill="none" aria-hidden="true">
+          <defs>
+            <path id="startup-plate" d="M0 -64 Q23 -49 51 -48 V-7 Q51 34 0 65 Q-51 34 -51 -7 V-48 Q-23 -49 0 -64Z"/>
+            <pattern id="startup-etch" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+              <path d="M0 0V3.5" stroke="currentColor" stroke-opacity=".21" stroke-width=".7"/>
+            </pattern>
+            <linearGradient id="startup-metal" x1="0" y1="0" x2="1" y2=".8">
+              <stop class="startup__alloy-light"/><stop offset=".52" class="startup__alloy-mid"/><stop offset="1" class="startup__alloy-dark"/>
+            </linearGradient>
+          </defs>
+          <g class="startup__guides" stroke="currentColor">
+            <circle cx="110" cy="94" r="74" stroke-dasharray="1 5"/>
+            <path d="M8 94H54 M166 94H212 M110 4V24 M110 164V184" stroke-dasharray="2 4"/>
+            <path d="M12 89v10 M208 89v10 M105 6h10 M105 182h10"/>
+          </g>
+          <g stroke="currentColor" stroke-linejoin="round" transform="matrix(.96,-.24,.03,1,117,92)">
+            <g class="startup__layers">
+              <use href="#startup-plate" x="-18" y="5"/><use href="#startup-plate" x="-13" y="4"/>
+              <use href="#startup-plate" x="-8" y="3"/><use href="#startup-plate" x="-3" y="1"/>
+            </g>
+            <use href="#startup-plate" fill="url(#startup-metal)" stroke-width="1.3"/>
+            <use href="#startup-plate" fill="url(#startup-etch)" transform="scale(.91)" opacity=".86"/>
+            <use href="#startup-plate" transform="scale(.82)" opacity=".55" stroke-width=".7"/>
+            <g class="startup__lock" stroke-width="2">
+              <path d="M-10 -7v-7a10 10 0 0 1 20 0v7"/>
+              <rect x="-16" y="-7" width="32" height="25" rx="3"/>
+              <path d="M0 3v6" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="startup__controls">
+        <div class="startup__meter" aria-hidden="true">
+          <span>Sequência visual</span>
+          <span id="startup-value" class="startup__value">00%</span>
+        </div>
+        <div class="startup__track" aria-hidden="true">
+          <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+          <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+          <span class="startup__sheen"></span>
+        </div>
+        <button id="startup-enter" class="startup__enter" type="button" aria-keyshortcuts="Enter" disabled>
+          <span>Entrar</span>
+          <span class="startup__key" aria-hidden="true"><kbd>Enter</kbd> ↵</span>
+        </button>
+        <a id="startup-retry" class="startup__retry" href="" hidden>Recarregar página</a>
+      </div>
+    </section>
   </div>
   <div id="app"></div>
   <noscript>Ative o JavaScript para usar o diagnóstico da Sentinela Security.</noscript>
