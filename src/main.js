@@ -5,11 +5,11 @@ import { reveal } from './utils/reveal.js'
 import { scramble, finishInitialScrambleRegistration } from './utils/scramble.js'
 import './style.css'
 
+awaken()
+
 const app = createApp(App)
 app.directive('reveal', reveal)
 app.directive('scramble', scramble)
 app.mount('#app')
 finishInitialScrambleRegistration()
 document.dispatchEvent(new Event('sentinela:ready'))
-
-awaken()

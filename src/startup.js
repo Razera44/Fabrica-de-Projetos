@@ -3,36 +3,80 @@ import { Flip } from 'gsap/Flip'
 
 gsap.registerPlugin(Flip)
 
+// Só há frames entre um movimento real do ponteiro e a estabilização da malha.
+function attachParallax(loader, field, signal) {
+  const disabled = matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)')
+  let x = 0, y = 0
+  let targetX = 0, targetY = 0
+  let frame = 0
+
+  function draw() {
+    x += (targetX - x) * .16
+    y += (targetY - y) * .16
+    const settled = Math.abs(targetX - x) + Math.abs(targetY - y) < .06
+    if (settled) {
+      x = targetX
+      y = targetY
+    }
+    field.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+    frame = settled ? 0 : requestAnimationFrame(draw)
+  }
+  function aim(nextX, nextY) {
+    targetX = nextX
+    targetY = nextY
+    if (!frame && (targetX !== x || targetY !== y)) frame = requestAnimationFrame(draw)
+  }
+  function move(event) {
+    if (disabled.matches || event.pointerType !== 'mouse') return
+    aim((event.clientX / window.innerWidth - .5) * 16, (event.clientY / window.innerHeight - .5) * 16)
+  }
+  function reset() {
+    cancelAnimationFrame(frame)
+    frame = 0
+    x = 0
+    y = 0
+    field.style.removeProperty('transform')
+  }
+  loader.addEventListener('pointermove', move, { passive: true, signal })
+  loader.addEventListener('pointerleave', () => aim(0, 0), { signal })
+  disabled.addEventListener('change', reset, { signal })
+  // Congela a posição atual para que a malha não salte ao começar o fade.
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true })
+}
+
 export function awaken() {
   const loader = document.querySelector('#startup')
   const app = document.querySelector('#app')
+  const select = gsap.utils.selector(loader)
+  const content = gsap.utils.selector(app)
   const panel = loader.querySelector('.startup__panel')
-  const logo = panel.querySelector('img')
+  const logo = panel.querySelector('.startup__console img')
   const button = loader.querySelector('#startup-enter')
   const status = loader.querySelector('#startup-status')
   const value = loader.querySelector('#startup-value')
-  const cells = panel.querySelectorAll('.startup__track b')
-  const intro = app.querySelector('.intro')
-  if (intro) intro.dataset.cinematic = ''
+  const retry = loader.querySelector('#startup-retry')
+  const recovered = !retry.hidden
+  const cells = select('.startup__track b')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const interactions = new AbortController()
+  const lifecycle = new AbortController()
+  const boot = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
   let entering = false
+  let finished = false
   let flight
-  let transition
-  let watchdog
   let context
-
-  loader.querySelector('#startup-retry').hidden = true
-  value.hidden = false
-  status.textContent = 'Carregando'
+  let watchdog
 
   function finish() {
-    if (!loader.isConnected) return
+    if (finished) return
+    finished = true
     clearTimeout(watchdog)
+    interactions.abort()
+    lifecycle.abort()
     boot.kill()
-    motion.removeEventListener('change', adapt)
-    window.removeEventListener('resize', finish)
-    flight?.remove()
+    // Restaura inclusive as propriedades originais do cabeçalho antes de liberar o foco.
     context?.revert()
+    flight?.remove()
     loader.remove()
     app.inert = false
     app.querySelector('.intro__title')?.focus({ preventScroll: true })
@@ -41,82 +85,102 @@ export function awaken() {
   function enter() {
     if (entering || button.disabled) return
     entering = true
-    clearTimeout(watchdog)
-    watchdog = setTimeout(finish, 1800)
-    document.removeEventListener('keydown', shortcut)
+    watchdog = setTimeout(finish, 1700)
+    interactions.abort()
     loader.inert = true
-    boot.progress(1)
-    if (motion.matches) return finish()
-
+    boot.progress(1).kill()
     const frame = app.querySelector('.intro__frame')
     const destination = app.querySelector('.bar__brand img')
-    if (!frame || !destination) return finish()
+    if (motion.matches || !frame || !destination) return finish()
+
+    // Apenas a pose atual e os dois destinos são medidos, antes da primeira interpolação.
     const bounds = logo.getBoundingClientRect()
     flight = logo.cloneNode()
+    flight.alt = ''
     loader.append(flight)
+    window.addEventListener('resize', finish, { once: true, signal: lifecycle.signal })
     context = gsap.context(() => {})
     context.add(() => {
+      gsap.set(app, { visibility: 'visible' })
       gsap.set(flight, { position: 'fixed', left: bounds.left, top: bounds.top,
-        width: bounds.width, height: bounds.height, pointerEvents: 'none' })
+        width: bounds.width, height: bounds.height, backgroundColor: '#000', pointerEvents: 'none' })
       gsap.set([logo, destination], { visibility: 'hidden' })
       const fit = (from, to) => Flip.fit(from, to, { scale: true, getVars: true })
-      const cut = { clipPath: 'inset(0 100% 0 0)' }
-      const open = { clipPath: 'inset(0% 0% 0% 0%)' }
-      transition = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish })
-        .to(button, { scaleX: .98, opacity: 0, duration: .14 }, 0)
-        .to('.startup__brand strong, .startup__status', { opacity: 0, stagger: .035, duration: .15 }, .02)
-        .to('.startup__track', { scaleY: .15, scaleX: 1.08, duration: .17 }, 0)
-        .to('.startup__track', { opacity: 0, duration: .22 }, .2)
-        .to('.startup__veil', { opacity: 0, duration: .65 }, .08)
-        .to(panel, { ...fit(panel, frame), duration: .68, ease: 'power3.inOut' }, .12)
-        .to(panel, { opacity: 0, duration: .3 }, .5)
-        .to(flight, { ...fit(flight, destination), duration: .82, ease: 'power3.inOut' }, .02)
-        .set(destination, { visibility: 'visible' }, .84)
-        .set(flight, { visibility: 'hidden' }, .84)
-        .fromTo('.bar__brand span, .bar__tag, .theme-toggle, .bar__bottom', cut, { ...open, stagger: .045, duration: .42 }, .36)
-        .fromTo('.intro__inner', { clipPath: 'inset(44% 15% 44% 15%)' }, { ...open, duration: .64 }, .33)
-        .fromTo('.ihead, .eyebrow', cut, { ...open, duration: .38, stagger: .05 }, .54)
-        .fromTo('.intro__title span', { clipPath: 'inset(100% 0 0 0)', y: 10 }, { ...open, y: 0, stagger: .09, duration: .48 }, .59)
-        .fromTo('.intro__desc, .specs__title, .readout', cut, { ...open, duration: .42, stagger: .035 }, .72)
-        .from('.intro__divider', { scaleX: 0, transformOrigin: 'left', duration: .45 }, .65)
-        .from('.ifield, .ifoot', { opacity: 0, y: 7, duration: .34, stagger: .065 }, .84)
+      const panelFit = fit(panel, frame)
+      const logoFit = fit(flight, destination)
+      const exit = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish })
+      exit.addLabel('exitStart', 0)
+        .addLabel('panelMorph', .14)
+        .addLabel('logoFlight', .17)
+        .addLabel('contentReveal', .34)
+        .addLabel('transitionEnd', 1.08)
+        .to(button, { opacity: 0, duration: .13 }, 'exitStart')
+        .to(select('.startup__signal, .startup__meter, .startup__brand, .startup__shield, .startup__console span'),
+          { opacity: 0, stagger: .018, duration: .13 }, 'exitStart')
+        .to(select('.startup__track'), { scaleY: .3, scaleX: .94, opacity: 0, duration: .2 }, 'exitStart')
+        .fromTo(select('.startup__trace path'), { strokeDasharray: '.18 .82', strokeDashoffset: 0, opacity: .75 },
+          { strokeDashoffset: -1, opacity: 0, duration: .48 }, 'exitStart')
+        .to(panel, { ...panelFit, duration: .59, ease: 'power3.inOut' }, 'panelMorph')
+        .to(panel, { opacity: 0, duration: .34 }, 'contentReveal')
+        .to(select('.startup__veil'), { opacity: 0, duration: .58, ease: 'sine.inOut' }, 'panelMorph')
+        .to(flight, { ...logoFit, duration: .69, ease: 'power3.inOut' }, 'logoFlight')
+        .set(destination, { visibility: 'visible' }, 'logoFlight+=.69')
+        .set(flight, { visibility: 'hidden' }, 'logoFlight+=.69')
+        .from(content('.bar__top, .bar__bottom'), { opacity: 0, duration: .36, stagger: .05 }, 'contentReveal')
+        .from(content('.intro__inner'), { opacity: 0, duration: .4 }, 'contentReveal')
+        .from(content('.intro__title span'), { y: 6, opacity: 0, stagger: .045, duration: .32 }, 'contentReveal+=.14')
+        .from(content('.ifield__wrap, .intro__cta'), { opacity: 0, stagger: .045, duration: .26 }, 'transitionEnd-=.35')
     })
-    window.addEventListener('resize', finish, { once: true })
   }
 
   function shortcut(event) {
-    if (event.key !== 'Enter' || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return
+    if (button.disabled || event.defaultPrevented || event.key !== 'Enter' || event.repeat ||
+        event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return
     event.preventDefault()
     enter()
   }
 
+  function unlock() {
+    retry.hidden = true
+    value.hidden = false
+    status.textContent = 'Pronto'
+    button.disabled = false
+    // A confirmação acompanha o evento real, mesmo com a sequência visual em curso.
+    boot.to(select('.startup__signal path'), { strokeDashoffset: 0, duration: .2 }, boot.time())
+    if (motion.matches || recovered) boot.progress(1)
+    else boot.play()
+    button.focus({ preventScroll: true })
+  }
+
   function adapt() {
     if (!motion.matches) return
-    if (entering) transition?.progress(1)
+    if (entering) finish()
     else boot.progress(1)
   }
 
-  const boot = gsap.timeline({ paused: true })
+  boot.addLabel('awakening', 0)
+    .addLabel('identity', .13)
+    .addLabel('handshake', .36)
+    .from(select('.startup__map'), { opacity: .2, duration: .36 }, 'awakening')
+    .from(select('.startup__circuits, .startup__nodes'), { opacity: .02, stagger: .06, duration: .28 }, 'awakening')
+    .from(select('.startup__trace path'), { strokeDashoffset: 1, duration: .62 }, 'awakening')
+    .from(select('.startup__identity'), { opacity: .6, duration: .36 }, 'identity')
+    .from(logo, { clipPath: 'inset(44% 0)', duration: .34 }, 'identity')
+    .from(select('.startup__brand h1 span'), { clipPath: 'inset(0 0 95% 0)', y: 5,
+      stagger: .07, duration: .43 }, 'identity')
+    .from(select('.startup__shield'), { opacity: .25, y: 4, duration: .52 }, 'identity')
   cells.forEach((cell, index) => {
-    // Uma pausa curta separa cada grupo de quatro segmentos.
-    const start = .25 + index * .058 + Math.floor(index / 4) * .095
-    boot.to(cell, { scaleX: 1, duration: .17, ease: 'power2.out' }, start)
-      .call(() => { value.textContent = Math.round((index + 1) * 100 / cells.length) + '%' }, [], start + .15)
+    const start = boot.labels.handshake + index * .052
+    boot.to(cell, { scaleX: 1, duration: .14 }, start)
+      .call(() => { value.textContent = Math.round((index + 1) * 100 / cells.length) + '%' }, [], start + .14)
   })
-  boot.fromTo('.startup__sheen', { x: '-100%' }, { x: '100%', duration: .52, ease: 'sine.inOut' }, .8)
-  boot.call(() => {
-    status.textContent = 'Pronto'
-    button.disabled = false
-    button.focus({ preventScroll: true })
-  })
-  boot.to('.startup__signal path', { strokeDashoffset: 0, duration: .24 }, '<')
-  boot.fromTo(button, { '--unlock': '0%' }, { '--unlock': '100%', duration: .26 }, '<')
-    .fromTo(status, { x: 4 }, { x: 0, duration: .24 }, '<')
-  button.addEventListener('click', enter, { once: true })
-  document.addEventListener('keydown', shortcut)
-  motion.addEventListener('change', adapt)
-  // O acesso continua disponível mesmo se o relógio da animação for suspenso.
-  watchdog = setTimeout(() => boot.progress(1), 2300)
-  if (motion.matches) boot.progress(1)
+  boot.fromTo(select('.startup__sheen'), { xPercent: -100, x: 0 }, { xPercent: 100, duration: .5 }, 'handshake+=.32')
+
+  document.addEventListener('sentinela:ready', unlock, { once: true, signal: lifecycle.signal })
+  button.addEventListener('click', enter, { signal: interactions.signal })
+  document.addEventListener('keydown', shortcut, { signal: interactions.signal })
+  attachParallax(loader, loader.querySelector('.startup__field'), interactions.signal)
+  motion.addEventListener('change', adapt, { signal: lifecycle.signal })
+  if (motion.matches || recovered) boot.progress(1)
   else boot.play()
 }
